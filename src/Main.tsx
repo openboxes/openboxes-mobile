@@ -78,6 +78,7 @@ import PickCompleteScreen from './screens/Picking/PickCompleteScreen';
 import MoveToStagingListScreen from './screens/MoveToStaging/MoveToStagingListScreen';
 import MoveToStagingOrderScreen from './screens/MoveToStaging/MoveToStagingOrderScreen';
 import StagingLocationScreen from './screens/MoveToStaging/StagingLocationScreen';
+import ReplenishmentListScreen from './screens/Replenishment/ReplenishmentListScreen';
 import { ReplenishmentLocationScreen } from './screens/Replenishment/ReplenishmentLocationScreen';
 import { ReplenishmentProductScreen } from './screens/Replenishment/ReplenishmentProductScreen';
 import ReplenishmentOutboundContainerScreen from './screens/Replenishment/ReplenishmentOutboundContainerScreen';
@@ -415,6 +416,11 @@ class Main extends Component<Props, State> {
                 name="StagingLocation"
                 component={StagingLocationScreen}
                 options={{ title: 'Staging Location' }}
+              />
+              <Stack.Screen
+                name="ReplenishmentList"
+                component={ReplenishmentListScreen}
+                options={{ title: 'Replenishment' }}
               />
               <Stack.Screen
                 name="ReplenishmentPickingLocation"
