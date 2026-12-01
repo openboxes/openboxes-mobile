@@ -67,15 +67,19 @@ type ReplenishmentContextType = {
   startCurrentTask: (callback: Callback) => void;
   /** Moves the current task to the end of the sequence and shows the next one to pick */
   skipCurrentTask: () => void;
-  pickCurrentTask: (outboundContainerId: string, callback: Callback) => void;
+  pickCurrentTask: (replenishmentContainerId: string, callback: Callback) => void;
   shortPickTask: (
-    outboundContainerId: string | null,
+    replenishmentContainerId: string | null,
     parsedQuantityPicked: number,
     callback: ShortPickCallback,
     reasonCodeName?: string
   ) => void;
   /** Stages the picks of the container in the staging location */
-  dropContainerAtStagingLocation: (outboundContainerId: string, stagingLocationId: string, callback: Callback) => void;
+  dropContainerAtStagingLocation: (
+    replenishmentContainerId: string,
+    stagingLocationId: string,
+    callback: Callback
+  ) => void;
   resetReplenishmentSession: () => void;
 };
 
@@ -243,13 +247,13 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const pickCurrentTask = (outboundContainerId: string, callback: Callback) => {
+  const pickCurrentTask = (replenishmentContainerId: string, callback: Callback) => {
     if (!currentTask) {
       callback({ errorMessage: 'No current replenishment task.' });
       return;
     }
     dispatch(
-      pickReplenishmentTaskAction(currentTask.id, outboundContainerId, ({ response, errorMessage }) => {
+      pickReplenishmentTaskAction(currentTask.id, replenishmentContainerId, ({ response, errorMessage }) => {
         if (errorMessage) {
           callback({ errorMessage });
           return;
@@ -268,7 +272,7 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
    * from other bins: those are loaded into the session, after the tasks it has, and the picker is told.
    */
   const shortPickTask = (
-    outboundContainerId: string | null,
+    replenishmentContainerId: string | null,
     parsedQuantityPicked: number,
     callback: ShortPickCallback,
     reasonCodeName?: string
@@ -280,7 +284,7 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
     dispatch(
       shortPickReplenishmentTaskAction(
         currentTask.id,
-        outboundContainerId,
+        replenishmentContainerId,
         parsedQuantityPicked,
         reasonCodeName,
         ({ response, errorMessage }) => {
@@ -333,7 +337,7 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
   };
 
   const dropContainerAtStagingLocation = (
-    outboundContainerId: string,
+    replenishmentContainerId: string,
     stagingLocationId: string,
     callback: Callback
   ) => {
@@ -342,7 +346,7 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
       return;
     }
     dispatch(
-      dropReplenishmentContainerAction(outboundContainerId, stagingLocationId, ({ errorMessage }) => {
+      dropReplenishmentContainerAction(replenishmentContainerId, stagingLocationId, ({ errorMessage }) => {
         callback(errorMessage ? { errorMessage } : {});
       })
     );

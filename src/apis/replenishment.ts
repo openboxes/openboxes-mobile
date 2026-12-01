@@ -41,12 +41,12 @@ export type ReplenishmentTaskActionParams =
     }
   | {
       action: 'pick';
-      outboundContainerId: string;
+      replenishmentContainerId: string;
       pickedById: string;
     }
   | {
       action: 'short-pick';
-      outboundContainerId: string | null;
+      replenishmentContainerId: string | null;
       quantityPicked: number;
       pickedById: string;
       reasonCode?: { name: string };
@@ -66,8 +66,11 @@ export type ReplenishmentContainerDropParams = {
 /** Stages the picks of a container in a staging location; responds with the tasks staged */
 export function dropReplenishmentContainerApi(
   facilityId: string,
-  outboundContainerId: string,
+  replenishmentContainerId: string,
   params: ReplenishmentContainerDropParams
 ) {
-  return apiClient.patch(`/facilities/${facilityId}/replenishment-tasks/containers/${outboundContainerId}`, params);
+  return apiClient.patch(
+    `/facilities/${facilityId}/replenishment-tasks/containers/${replenishmentContainerId}`,
+    params
+  );
 }

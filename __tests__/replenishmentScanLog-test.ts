@@ -67,7 +67,7 @@ describe('buildScanAttempt for a container', () => {
       result: 'FAIL',
       scannedValue: 'XYZ',
       quantity: 25,
-      message: 'Outbound container XYZ does not exist',
+      message: 'Replenishment container XYZ does not exist',
       task,
       list
     });
@@ -77,7 +77,7 @@ describe('buildScanAttempt for a container', () => {
       result: 'FAIL',
       scannedValue: 'XYZ',
       quantity: 25,
-      message: 'Outbound container XYZ does not exist',
+      message: 'Replenishment container XYZ does not exist',
       productCode: '10002'
     });
   });

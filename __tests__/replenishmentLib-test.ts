@@ -91,7 +91,7 @@ function taskWith(
     quantityPicked,
     quantityRequired,
     product: { productCode: `P-${id}` },
-    outboundContainer: containerNumber ? { id: `c-${containerNumber}`, locationNumber: containerNumber } : null
+    replenishmentContainer: containerNumber ? { id: `c-${containerNumber}`, locationNumber: containerNumber } : null
   } as ReplenishmentTask;
 }
 

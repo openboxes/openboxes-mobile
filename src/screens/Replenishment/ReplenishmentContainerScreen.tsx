@@ -19,19 +19,19 @@ import { ReplenishmentTaskDetails } from './ReplenishmentTaskDetails';
 import { useReplenishmentScanLog } from './scanLog';
 import styles from './styles';
 
-type ReplenishmentOutboundContainerScreenProps = RouteProp<
-  { ReplenishmentOutboundContainer: { reasonCode?: ReasonCode; quantityPicked?: string } },
-  'ReplenishmentOutboundContainer'
+type ReplenishmentContainerScreenProps = RouteProp<
+  { ReplenishmentContainer: { reasonCode?: ReasonCode; quantityPicked?: string } },
+  'ReplenishmentContainer'
 >;
 
 /**
  * Puts the picked quantity in a container, like outbound picking: any container accepted by the server, so several
  * products can share one.
  */
-export default function ReplenishmentOutboundContainerScreen() {
+export default function ReplenishmentContainerScreen() {
   const { currentList, allTasks, currentTask, pickCurrentTask, shortPickTask, currentTaskIndex, tasksCount, goToTask } =
     useReplenishmentContext();
-  const { params } = useRoute<ReplenishmentOutboundContainerScreenProps>();
+  const { params } = useRoute<ReplenishmentContainerScreenProps>();
   const containerScan = useScanField();
   const resetContainerScan = containerScan.setValue;
   const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: containerScan.onChange });
@@ -96,8 +96,8 @@ export default function ReplenishmentOutboundContainerScreen() {
           { icon: 'truck', label: 'Quantity Picked', value: parsedQuantityPicked },
           {
             icon: 'package-variant-closed',
-            label: 'Outbound Container ID',
-            value: currentTask.outboundContainer?.locationNumber ?? 'New'
+            label: 'Replenishment Container ID',
+            value: currentTask.replenishmentContainer?.locationNumber ?? 'New'
           }
         ]}
       />

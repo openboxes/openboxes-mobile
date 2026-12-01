@@ -142,7 +142,7 @@ function* pickReplenishmentTaskAction(action: any) {
     // @ts-ignore
     const response = yield call(api.patchReplenishmentTaskApi, currentLocation.id, action.payload.taskId, {
       action: 'pick',
-      outboundContainerId: action.payload.outboundContainerId,
+      replenishmentContainerId: action.payload.replenishmentContainerId,
       pickedById: session.user.id
     });
     yield action.callback({ response });
@@ -169,11 +169,11 @@ function* shortPickReplenishmentTaskAction(action: any) {
       throw new Error('User Session Not Found');
     }
     yield put(showScreenLoading('Shorting Task...'));
-    const { taskId, outboundContainerId, quantityPicked, reasonCodeName } = action.payload;
+    const { taskId, replenishmentContainerId, quantityPicked, reasonCodeName } = action.payload;
     // @ts-ignore
     const response = yield call(api.patchReplenishmentTaskApi, currentLocation.id, taskId, {
       action: 'short-pick',
-      outboundContainerId,
+      replenishmentContainerId,
       quantityPicked,
       pickedById: session.user.id,
       reasonCode: reasonCodeName ? { name: reasonCodeName } : undefined
@@ -202,9 +202,9 @@ function* dropReplenishmentContainerAction(action: any) {
       throw new Error('User Session Not Found');
     }
     yield put(showScreenLoading('Staging Container...'));
-    const { outboundContainerId, stagingLocationId } = action.payload;
+    const { replenishmentContainerId, stagingLocationId } = action.payload;
     // @ts-ignore
-    const response = yield call(api.dropReplenishmentContainerApi, currentLocation.id, outboundContainerId, {
+    const response = yield call(api.dropReplenishmentContainerApi, currentLocation.id, replenishmentContainerId, {
       action: 'drop',
       stagingLocationId,
       stagedById: session.user.id

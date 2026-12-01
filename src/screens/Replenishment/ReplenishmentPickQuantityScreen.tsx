@@ -84,7 +84,7 @@ export default function ReplenishmentPickQuantityScreen() {
     }
 
     if (parsedQuantityPicked === qtyRemaining) {
-      navigate('ReplenishmentOutboundContainer', { quantityPicked });
+      navigate('ReplenishmentContainer', { quantityPicked });
       return;
     }
 
@@ -96,7 +96,7 @@ export default function ReplenishmentPickQuantityScreen() {
     setIsShortModalVisible(false);
 
     if (Number(quantityPicked) > 0) {
-      navigate('ReplenishmentOutboundContainer', { quantityPicked, reasonCode });
+      navigate('ReplenishmentContainer', { quantityPicked, reasonCode });
       return;
     }
 

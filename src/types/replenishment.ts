@@ -39,7 +39,7 @@ export type ReplenishmentTask = {
   location?: Location;
   /** The display location to replenish */
   destinationLocation?: Location | null;
-  outboundContainer?: Container | null;
+  replenishmentContainer?: Container | null;
   /** Where the picks were staged; empty until the container is dropped */
   stagingLocation?: Location | null;
 

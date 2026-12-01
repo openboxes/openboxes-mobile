@@ -81,15 +81,15 @@ export function startReplenishmentTaskAction(taskId: string, callback: Replenish
   };
 }
 
-/** Picks the full remaining quantity of the task into the outbound container */
+/** Picks the full remaining quantity of the task into the replenishment container */
 export function pickReplenishmentTaskAction(
   taskId: string,
-  outboundContainerId: string,
+  replenishmentContainerId: string,
   callback: ReplenishmentCallback<ReplenishmentTask>
 ) {
   return {
     type: PICK_REPLENISHMENT_TASK_REQUEST,
-    payload: { taskId, outboundContainerId },
+    payload: { taskId, replenishmentContainerId },
     callback
   };
 }
@@ -97,27 +97,27 @@ export function pickReplenishmentTaskAction(
 /** Picks less than the remaining quantity (0 without a container) for the given reason */
 export function shortPickReplenishmentTaskAction(
   taskId: string,
-  outboundContainerId: string | null,
+  replenishmentContainerId: string | null,
   quantityPicked: number,
   reasonCodeName: string | undefined,
   callback: ReplenishmentCallback<ReplenishmentTask>
 ) {
   return {
     type: SHORT_PICK_REPLENISHMENT_TASK_REQUEST,
-    payload: { taskId, outboundContainerId, quantityPicked, reasonCodeName },
+    payload: { taskId, replenishmentContainerId, quantityPicked, reasonCodeName },
     callback
   };
 }
 
 /** Stages the picks of the container in the staging location */
 export function dropReplenishmentContainerAction(
-  outboundContainerId: string,
+  replenishmentContainerId: string,
   stagingLocationId: string,
   callback: ReplenishmentCallback<ReplenishmentTask[]>
 ) {
   return {
     type: DROP_REPLENISHMENT_CONTAINER_REQUEST,
-    payload: { outboundContainerId, stagingLocationId },
+    payload: { replenishmentContainerId, stagingLocationId },
     callback
   };
 }

@@ -190,7 +190,7 @@ export function summarizeListTasks(tasks: ReplenishmentTask[]): ListSummary {
       summary.notPicked += 1;
     }
 
-    const container = task.outboundContainer;
+    const container = task.replenishmentContainer;
     if (task.status === ReplenishmentTaskStatus.PICKED && container?.id && quantityPicked > 0) {
       const containerToStage = containers.get(container.id) ?? { container, tasks: [] };
       containerToStage.tasks.push(task);

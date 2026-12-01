@@ -139,7 +139,7 @@ export function ReplenishmentStagingLocationScreen() {
 
           <ProductDetails.List
             items={[
-              { icon: 'package-variant-closed', label: 'Outbound Container ID', value: containerNumber },
+              { icon: 'package-variant-closed', label: 'Replenishment Container ID', value: containerNumber },
               {
                 icon: 'barcode',
                 label: 'Products',
