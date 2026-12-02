@@ -8,6 +8,8 @@ import { DiscretePickingOrder } from '../../types/picking';
 import Theme from '../../utils/Theme';
 import { DELIVERY_TYPES } from './constants';
 import styles from './discretePickingStyles';
+import { HandlingBadges } from './HandlingInstructions';
+import { ORDER_COMMENTS_ICON, OrderComments } from './OrderComments';
 
 const DELIVERY_TYPE_LABELS: Record<string, string> = DELIVERY_TYPES.reduce<Record<string, string>>((acc, type) => {
   acc[type.code] = type.label;
@@ -70,24 +72,44 @@ export default function DiscretePickingOrderCard({ order, showAssignee = false, 
 
         <View style={styles.additionalInfoRow}>
           {deliveryTypeLabel ? (
-            <Chip icon="tag-outline" style={styles.chipDefault}>
+            <Chip icon="tag-outline" style={[styles.chipDefault, styles.additionalInfoChip]}>
               <Text style={styles.chipText}>
                 Type: <Text style={[styles.chipText, styles.fontBold]}>{deliveryTypeLabel}</Text>
               </Text>
             </Chip>
           ) : null}
-          <Chip icon="package-variant-closed" style={styles.chipDefault}>
+          <Chip icon="package-variant-closed" style={[styles.chipDefault, styles.additionalInfoChip]}>
             <Text style={styles.chipText}>
               {lineCountLabel}: <Text style={[styles.chipText, styles.fontBold]}>{lineCountValue}</Text>
             </Text>
           </Chip>
           {showAssignee && assigneeName ? (
-            <Chip icon="account" style={styles.chipDefault}>
+            <Chip icon="account" style={[styles.chipDefault, styles.additionalInfoChip]}>
               <Text style={styles.chipText}>
                 Assigned To: <Text style={[styles.chipText, styles.fontBold]}>{assigneeName}</Text>
               </Text>
             </Chip>
           ) : null}
+          <OrderComments comments={order.comments} requisitionNumber={order.requisitionNumber}>
+            {(open) => (
+              <Chip
+                icon={ORDER_COMMENTS_ICON}
+                style={[styles.chipDefault, styles.additionalInfoChip]}
+                accessibilityLabel="View order comments"
+                onPress={open}
+              >
+                <Text style={styles.chipText}>
+                  Comments: <Text style={[styles.chipText, styles.fontBold]}>{order.comments.length}</Text>
+                </Text>
+              </Chip>
+            )}
+          </OrderComments>
+          <HandlingBadges
+            codes={order.handlingInstructions}
+            requisitionNumber={order.requisitionNumber}
+            size={28}
+            style={styles.additionalInfoChip}
+          />
         </View>
       </Card.Content>
     </Card>

@@ -12,6 +12,8 @@ import { useScanField } from '../../hooks/useScanField';
 import { navigate } from '../../NavigationService';
 import { isProductBarcodeValid, parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
+import { HandlingInstructions } from './HandlingInstructions';
+import { OrderCommentsItem } from './OrderComments';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
 
@@ -69,6 +71,10 @@ export default function PickingPickProductScreen() {
             locationType={currentTask.destinationLocationType}
             address={currentTask.destinationAddress}
           />
+          <HandlingInstructions
+            codes={currentTask.handlingInstructions}
+            requisitionNumber={currentTask.requisitionNumber}
+          />
           <ProductDetails.List
             items={[
               {
@@ -109,6 +115,7 @@ export default function PickingPickProductScreen() {
             <SearchButton searchType="product" {...searchButtonProps} />
           </View>
           <ScanErrorText message={productScan.error} />
+          <OrderCommentsItem comments={currentTask.comments} requisitionNumber={currentTask.requisitionNumber} />
         </View>
       </ProductDetails.Provider>
     </ScrollView>

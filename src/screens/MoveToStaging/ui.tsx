@@ -2,7 +2,9 @@ import * as React from 'react';
 import { StyleProp, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
+import { OrderComment } from '../../types/picking';
 import Theme from '../../utils/Theme';
+import { ORDER_COMMENTS_ICON, OrderComments } from '../Picking/OrderComments';
 import { countLabel } from './moveToStagingLib';
 import styles from './moveToStagingStyles';
 
@@ -46,6 +48,24 @@ export function StatusPill({ label, tone = 'neutral', icon }: { label: string; t
       {icon ? <MaterialCommunityIcons name={icon} size={13} color={iconColor} style={styles.pillIcon} /> : null}
       <Text style={[styles.pillText, textStyle]}>{label}</Text>
     </View>
+  );
+}
+
+export function CommentsPill({
+  comments,
+  requisitionNumber
+}: {
+  comments?: OrderComment[];
+  requisitionNumber?: string;
+}) {
+  return (
+    <OrderComments comments={comments} requisitionNumber={requisitionNumber}>
+      {(open) => (
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="View order comments" onPress={open}>
+          <StatusPill label={countLabel(comments?.length ?? 0, 'comment')} icon={ORDER_COMMENTS_ICON} />
+        </TouchableOpacity>
+      )}
+    </OrderComments>
   );
 }
 

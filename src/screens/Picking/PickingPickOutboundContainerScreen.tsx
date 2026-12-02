@@ -14,6 +14,8 @@ import { navigate } from '../../NavigationService';
 import { PickTask, ReasonCode } from '../../types/picking';
 import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
+import { HandlingInstructions } from './HandlingInstructions';
+import { OrderCommentsItem } from './OrderComments';
 import { revalidateTaskAndProceed } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
@@ -159,6 +161,10 @@ export default function PickingPickOutboundContainerScreen() {
             locationType={currentTask.destinationLocationType}
             address={currentTask.destinationAddress}
           />
+          <HandlingInstructions
+            codes={currentTask.handlingInstructions}
+            requisitionNumber={currentTask.requisitionNumber}
+          />
           <ProductDetails.List
             items={[
               {
@@ -205,6 +211,7 @@ export default function PickingPickOutboundContainerScreen() {
             <SearchButton searchType="outboundContainer" {...searchButtonProps} />
           </View>
           <ScanErrorText message={containerScan.error} />
+          <OrderCommentsItem comments={currentTask.comments} requisitionNumber={currentTask.requisitionNumber} />
 
           {canBypass ? (
             <Button

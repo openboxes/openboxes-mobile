@@ -178,6 +178,7 @@ export default StyleSheet.create({
   movingNote: { fontSize: 13, color: Theme.colors.secondaryForeground, paddingHorizontal: 12, paddingVertical: 10 },
 
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 },
+  handlingBadges: { marginRight: 6, marginTop: 4 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
