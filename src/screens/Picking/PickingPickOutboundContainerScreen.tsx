@@ -11,12 +11,23 @@ import { useSearchButton } from '../../components/SearchButton/useSearchButton';
 import { EMPTY_STRING, HYPHEN } from '../../constants';
 import { useScanField } from '../../hooks/useScanField';
 import { navigate } from '../../NavigationService';
-import { ReasonCode } from '../../types/picking';
+import { PickTask, ReasonCode } from '../../types/picking';
 import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
 import { revalidateTaskAndProceed } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
+
+// A partly picked task records one container, so the rest of it has to go into the same one
+function initialContainerLabelOf(task: PickTask) {
+  const container = task.quantityPicked > 0 ? task.outboundContainer : undefined;
+  if (!container) {
+    return undefined;
+  }
+  return task.employeeLocation
+    ? container.name || container.locationNumber
+    : container.locationNumber || container.name;
+}
 
 type PickingPickOutboundContainerScreenProps = RouteProp<
   { PickingPickOutboundContainer: { reasonCode?: ReasonCode; quantityPicked?: string } },
@@ -44,6 +55,10 @@ export default function PickingPickOutboundContainerScreen() {
   if (!currentTask) {
     return null;
   }
+
+  const initialContainerLabel = initialContainerLabelOf(currentTask);
+  const canBypass =
+    currentTask.outboundContainerBypassAllowed && (!initialContainerLabel || currentTask.employeeLocation);
 
   function handleScan(containerId: string) {
     // An empty value means the picker bypassed the scan; the backend then substitutes their own container.
@@ -172,7 +187,9 @@ export default function PickingPickOutboundContainerScreen() {
         <View style={[styles.wrapperWithPadding]}>
           <Subheading style={styles.subheading}>Scan Outbound Container</Subheading>
           <Paragraph style={styles.paragraph}>
-            Point your barcode scanner at the outbound container or use search to find it.
+            {initialContainerLabel
+              ? `Part of this item is already in ${initialContainerLabel}. Pick the rest into the same container.`
+              : 'Point your barcode scanner at the outbound container or use search to find it.'}
           </Paragraph>
 
           <View style={styles.scannerRow}>
@@ -189,7 +206,7 @@ export default function PickingPickOutboundContainerScreen() {
           </View>
           <ScanErrorText message={containerScan.error} />
 
-          {currentTask.outboundContainerBypassAllowed ? (
+          {canBypass ? (
             <Button
               mode="outlined"
               icon="cart-off"
