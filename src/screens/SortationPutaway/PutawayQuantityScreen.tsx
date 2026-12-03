@@ -1,6 +1,6 @@
 import { RouteProp, useIsFocused, useRoute } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, ScrollView, ToastAndroid, View } from 'react-native';
 import { Divider, Paragraph, Portal, Subheading, Switch } from 'react-native-paper';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -210,7 +210,7 @@ export default function PutawayQuantityScreen() {
 
   function handleResponseAfterComplete(response: any) {
     if (response && !response.error) {
-      Alert.alert('Putaway Successful', 'The putaway was successful.');
+      ToastAndroid.show('The putaway was successful.', ToastAndroid.SHORT);
 
       if (isDirectPutaway) {
         // Direct Putaway: single task done, go back to Sortation
