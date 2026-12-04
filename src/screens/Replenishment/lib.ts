@@ -136,6 +136,15 @@ export function withSessionTasks(
   return [...loadedTasks, ...sessionTasks.filter((task) => !loadedIds.has(task.id))];
 }
 
+/**
+ * The tasks with the ones the server returned updated (e.g. STAGED after a drop), in the same order. Tasks the session
+ * does not have are not added.
+ */
+export function mergeUpdatedTasks(tasks: ReplenishmentTask[], updated: ReplenishmentTask[]): ReplenishmentTask[] {
+  const updatedById = new Map(updated.map((task) => [task.id, task]));
+  return tasks.map((task) => updatedById.get(task.id) ?? task);
+}
+
 /** "3 more to pick from A-11-1 and 2 from B-2-1" */
 export function describeReallocatedTasks(tasks: ReplenishmentTask[]): string {
   const parts = tasks.map(

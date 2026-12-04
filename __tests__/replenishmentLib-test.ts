@@ -7,6 +7,7 @@ import {
   describeReallocatedTasks,
   findNextOpenTaskIndex,
   isTaskAvailableTo,
+  mergeUpdatedTasks,
   moveTaskToEnd,
   proceedToNextTask,
   sessionTitle,
@@ -180,6 +181,29 @@ describe('summarizeListTasks', () => {
 
   it('has nothing to stage when nothing was put in a container', () => {
     expect(summarizeListTasks([taskWith('1', PICKED, 0, 10)]).containersToStage).toEqual([]);
+  });
+});
+
+describe('mergeUpdatedTasks', () => {
+  it('takes the tasks the server returned, in the session order, without adding others', () => {
+    const merged = mergeUpdatedTasks(
+      [taskWith('1', PICKED, 10, 10, 'OUT-0001'), taskWith('2', PICKED, 10, 10, 'OUT-0002')],
+      [taskWith('1', STAGED, 10, 10, 'OUT-0001'), taskWith('9', STAGED, 10, 10, 'OUT-0009')]
+    );
+    expect(merged.map((t) => [t.id, t.status])).toEqual([
+      ['1', STAGED],
+      ['2', PICKED]
+    ]);
+  });
+
+  it('no longer offers a staged container for staging, only the others', () => {
+    const merged = mergeUpdatedTasks(
+      [taskWith('1', PICKED, 10, 10, 'OUT-0001'), taskWith('2', PICKED, 10, 10, 'OUT-0002')],
+      [taskWith('1', STAGED, 10, 10, 'OUT-0001')]
+    );
+    expect(summarizeListTasks(merged).containersToStage.map(({ container }) => container.locationNumber)).toEqual([
+      'OUT-0002'
+    ]);
   });
 });
 

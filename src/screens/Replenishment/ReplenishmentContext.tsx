@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode, useContext, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -18,6 +18,7 @@ import {
   findNextOpenTaskIndex,
   isOpenTask,
   isTaskAvailableTo,
+  mergeUpdatedTasks,
   moveTaskToEnd,
   sortTasksByLocation,
   withSessionTasks
@@ -93,6 +94,10 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
   const [sequentialMode, setSequentialMode] = useState<boolean>(true);
   const [isSequential, setIsSequential] = useState<boolean>(false);
   const [allTasks, setAllTasks] = useState<ReplenishmentTask[]>([]);
+  // The latest tasks, for loadListTasks: the summary calls it from a focus callback made on its first render, whose
+  // allTasks would still be the tasks of that time (e.g. PICKED after they were staged)
+  const allTasksRef = useRef(allTasks);
+  allTasksRef.current = allTasks;
   const [listTasks, setListTasks] = useState<ReplenishmentTask[]>([]);
   const [currentTaskIndex, setCurrentTaskIndex] = useState<number>(0);
   const tasksCount = allTasks.length;
@@ -168,7 +173,7 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
     // A sequential session spans lists: its summary and staging are about the tasks of the session, kept up to date
     // after each pick
     if (isSequential) {
-      setListTasks(allTasks);
+      setListTasks(allTasksRef.current);
       callback?.({});
       return;
     }
@@ -184,7 +189,7 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
             callback?.({ errorMessage: errorMessage ?? 'Failed to load replenishment tasks.' });
             return;
           }
-          setListTasks(withSessionTasks(response.data, allTasks));
+          setListTasks(withSessionTasks(response.data, allTasksRef.current));
           callback?.({});
         },
         ALL_TASK_STATUSES
@@ -348,7 +353,13 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
       return;
     }
     dispatch(
-      dropReplenishmentContainerAction(replenishmentContainerId, stagingLocationId, ({ errorMessage }) => {
+      dropReplenishmentContainerAction(replenishmentContainerId, stagingLocationId, ({ response, errorMessage }) => {
+        // The server answers with the tasks it staged: without them the session would still offer this container
+        const stagedTasks = response?.data;
+        if (!errorMessage && Array.isArray(stagedTasks)) {
+          setAllTasks((tasks) => mergeUpdatedTasks(tasks, stagedTasks));
+          setListTasks((tasks) => mergeUpdatedTasks(tasks, stagedTasks));
+        }
         callback(errorMessage ? { errorMessage } : {});
       })
     );
