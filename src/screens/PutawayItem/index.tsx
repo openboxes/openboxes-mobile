@@ -13,6 +13,7 @@ import showPopup from '../../components/Popup';
 import { searchInternalLocations } from '../../redux/actions/locations';
 import { hideScreenLoading, showScreenLoading } from '../../redux/actions/main';
 import { createPutawayOderAction } from '../../redux/actions/putaways';
+import { putawayCandidateKey } from '../../utils/putawayCandidate';
 import { putawayResultMessage } from './lib';
 import { RootState } from '../../redux/reducers';
 import styles from './styles';
@@ -124,7 +125,9 @@ class PutawayItem extends Component<Props, State> {
         this.props.navigation.navigate('PutawayItemDetail', {
           putAway,
           putAwayItem,
-          candidateQuantity: item.quantity
+          candidateQuantity: item.quantity,
+          // The putaway may go to another bin than the candidate's preset one, so its own key cannot identify it
+          candidateKey: putawayCandidateKey(item)
         });
       }
     });
