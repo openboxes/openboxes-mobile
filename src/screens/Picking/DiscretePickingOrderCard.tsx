@@ -105,7 +105,7 @@ export default function DiscretePickingOrderCard({ order, showAssignee = false, 
             )}
           </OrderComments>
           <HandlingBadges
-            codes={order.handlingInstructions}
+            requirements={order.handlingRequirements}
             requisitionNumber={order.requisitionNumber}
             size={28}
             style={styles.additionalInfoChip}

@@ -3,7 +3,7 @@ import { Modal, StyleProp, TouchableOpacity, View, ViewStyle } from 'react-nativ
 import { Divider, Text } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-import { HandlingInstructionCode } from '../../types/picking';
+import { HandlingRequirements } from '../../types/picking';
 import dialogStyles from './customerDetailsStyles';
 import styles from './handlingInstructionsStyles';
 
@@ -15,26 +15,50 @@ type HandlingInstruction = {
   description: string;
 };
 
-const HANDLING_INSTRUCTIONS: Record<HandlingInstructionCode, HandlingInstruction> = {
-  [HandlingInstructionCode.HOLD_UNTIL_COMPLETE]: {
+const HANDLING_INSTRUCTIONS: Record<keyof HandlingRequirements, HandlingInstruction> = {
+  holdUntilComplete: {
     icon: 'pause-circle-outline',
     color: '#6F42C1',
     background: '#D9C9F5',
     title: 'Hold Until Complete',
     description: 'Keep this order in staging until every line is picked. Do not release a partial shipment.'
+  },
+  hazardousMaterial: {
+    icon: 'alert',
+    color: '#D9480F',
+    background: '#FFD8A8',
+    title: 'Hazardous Material',
+    description: 'Follow hazardous material handling procedures for this item.'
+  },
+  controlledSubstance: {
+    icon: 'alert-circle-outline',
+    color: '#C92A2A',
+    background: '#FFC9C9',
+    title: 'Controlled Substance',
+    description: 'Follow controlled substance handling procedures for this item.'
+  },
+  coldChain: {
+    icon: 'snowflake',
+    color: '#1971C2',
+    background: '#A5D8FF',
+    title: 'Cold Chain',
+    description: 'Temperature-sensitive item. Keep it in cold storage.'
+  },
+  reconditioned: {
+    icon: 'bottle-tonic-plus',
+    color: '#2B8A3E',
+    background: '#B2F2BB',
+    title: 'Reconditioned',
+    description: 'This item is reconditioned, not new.'
   }
 };
 
 const BADGE_HIT_SLOP = { top: 10, bottom: 10, left: 8, right: 8 };
 
 type HandlingInstructionsProps = {
-  codes?: string[] | null;
+  requirements?: HandlingRequirements | null;
   requisitionNumber?: string;
 };
-
-function isKnownCode(code: string): code is HandlingInstructionCode {
-  return code in HANDLING_INSTRUCTIONS;
-}
 
 function InstructionIcon({
   instruction,
@@ -58,8 +82,10 @@ function InstructionIcon({
   );
 }
 
-function knownInstructions(codes?: string[] | null) {
-  return (codes ?? []).filter(isKnownCode).map((code) => HANDLING_INSTRUCTIONS[code]);
+function requiredInstructions(requirements?: HandlingRequirements | null) {
+  return (Object.keys(HANDLING_INSTRUCTIONS) as (keyof HandlingRequirements)[])
+    .filter((key) => requirements?.[key])
+    .map((key) => HANDLING_INSTRUCTIONS[key]);
 }
 
 function HandlingInstructionsDialog({
@@ -109,9 +135,9 @@ function HandlingInstructionsDialog({
   );
 }
 
-export function HandlingInstructions({ codes, requisitionNumber }: HandlingInstructionsProps) {
+export function HandlingInstructions({ requirements, requisitionNumber }: HandlingInstructionsProps) {
   const [visible, setVisible] = React.useState(false);
-  const instructions = knownInstructions(codes);
+  const instructions = requiredInstructions(requirements);
 
   if (!instructions.length) {
     return null;
@@ -152,13 +178,13 @@ export function HandlingInstructions({ codes, requisitionNumber }: HandlingInstr
 }
 
 export function HandlingBadges({
-  codes,
+  requirements,
   requisitionNumber,
   size,
   style
 }: HandlingInstructionsProps & { size: number; style?: StyleProp<ViewStyle> }) {
   const [visible, setVisible] = React.useState(false);
-  const instructions = knownInstructions(codes);
+  const instructions = requiredInstructions(requirements);
 
   if (!instructions.length) {
     return null;

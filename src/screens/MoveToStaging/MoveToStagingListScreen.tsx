@@ -314,7 +314,7 @@ export default function MoveToStagingListScreen() {
           {group.hasStockIssue ? <StatusPill label="Stock missing" tone="warning" icon="alert" /> : null}
           <CommentsPill comments={group.comments} requisitionNumber={group.requisitionNumber} />
           <HandlingBadges
-            codes={group.handlingInstructions}
+            requirements={group.handlingRequirements}
             requisitionNumber={group.requisitionNumber}
             size={22}
             style={styles.handlingBadges}
@@ -390,7 +390,7 @@ export default function MoveToStagingListScreen() {
           ) : null}
           <CommentsPill comments={item.comments} requisitionNumber={item.requisitionNumber} />
           <HandlingBadges
-            codes={item.handlingInstructions}
+            requirements={item.handlingRequirements}
             requisitionNumber={item.requisitionNumber}
             size={22}
             style={styles.handlingBadges}
