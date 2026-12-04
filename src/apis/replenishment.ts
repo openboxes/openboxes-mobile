@@ -19,14 +19,38 @@ export function getReplenishmentListsApi(facilityId: string) {
   return apiClient.get(`/facilities/${facilityId}/replenishments?status=PENDING&status=PICKING&status=PICKED`);
 }
 
-/** The tasks of a replenishment list, or of all the facility's lists when no order is given */
+/**
+ * All the results of a paged endpoint (data, totalCount; max defaults to 100 on the server), fetched page by page.
+ * Throws when a page comes back empty before totalCount is reached, rather than returning part of the results.
+ */
+export async function fetchAllPages(endpoint: string) {
+  const response = await apiClient.get(endpoint);
+  if (!response?.data) {
+    return response;
+  }
+  const data = [...response.data];
+  const separator = endpoint.includes('?') ? '&' : '?';
+  while (data.length < response.totalCount) {
+    const page = await apiClient.get(`${endpoint}${separator}offset=${data.length}`);
+    if (!page?.data?.length) {
+      throw new Error('Failed to load all replenishment tasks. Please try again.');
+    }
+    data.push(...page.data);
+  }
+  return { ...response, data };
+}
+
+/**
+ * The tasks of a replenishment list, or of all the facility's lists when no order is given. All of them: callers
+ * decide from the whole set whether a list is picked or which containers to stage.
+ */
 export function getReplenishmentTasksApi(
   facilityId: string,
   orderId?: string,
   statuses: ReplenishmentTaskStatus[] = OPEN_TASK_STATUSES
 ) {
   const params = [...(orderId ? [`orderId=${orderId}`] : []), ...statuses.map((status) => `status=${status}`)];
-  return apiClient.get(`/facilities/${facilityId}/replenishment-tasks?${params.join('&')}`);
+  return fetchAllPages(`/facilities/${facilityId}/replenishment-tasks?${params.join('&')}`);
 }
 
 export function getReplenishmentTaskByIdApi(facilityId: string, taskId: string) {
