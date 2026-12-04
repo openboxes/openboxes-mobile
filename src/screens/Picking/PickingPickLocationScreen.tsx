@@ -14,6 +14,8 @@ import { navigate, resetToRoutes } from '../../NavigationService';
 import { RootState } from '../../redux/reducers';
 import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
+import { HandlingInstructions } from './HandlingInstructions';
+import { OrderCommentsItem } from './OrderComments';
 import { usePickingContext } from './PickingContext';
 import { ReallocateModal } from './ReallocateModal';
 import styles from './styles';
@@ -111,6 +113,10 @@ export default function PickingPickLocationScreen() {
             locationType={currentTask.destinationLocationType}
             address={currentTask.destinationAddress}
           />
+          <HandlingInstructions
+            codes={currentTask.handlingInstructions}
+            requisitionNumber={currentTask.requisitionNumber}
+          />
           <ProductDetails.List
             items={[
               {
@@ -144,6 +150,7 @@ export default function PickingPickLocationScreen() {
             <SearchButton searchType="location" {...searchButtonProps} />
           </View>
           <ScanErrorText message={locationScan.error} />
+          <OrderCommentsItem comments={currentTask.comments} requisitionNumber={currentTask.requisitionNumber} />
           {isMissingBinLocation && (
             <Button mode="text" style={styles.marginTop} onPress={proceedToProduct}>
               Continue with default location

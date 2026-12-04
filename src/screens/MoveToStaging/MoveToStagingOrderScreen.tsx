@@ -9,9 +9,11 @@ import { goBack, navigate } from '../../NavigationService';
 import { getOrderStagingDetailAction } from '../../redux/actions/picking';
 import { PickTask, PickTaskStatus } from '../../types/picking';
 import Theme from '../../utils/Theme';
+import { HandlingBadges } from '../Picking/HandlingInstructions';
+import { mergeCodes } from '../Picking/discretePickingLib';
 import { countLabel, deliveryTypeLabelOf, stagingLocationLabel } from './moveToStagingLib';
 import styles from './moveToStagingStyles';
-import { ActionButton, ListRow, SectionLabel, StatusPill } from './ui';
+import { ActionButton, CommentsPill, ListRow, SectionLabel, StatusPill } from './ui';
 
 type MoveToStagingOrderRouteProp = RouteProp<
   {
@@ -177,6 +179,10 @@ export default function MoveToStagingOrderScreen() {
   );
 
   const firstTask = scopedTasks[0];
+  const handlingInstructions = React.useMemo(
+    () => scopedTasks.reduce<string[]>((codes, task) => mergeCodes(codes, task.handlingInstructions), []),
+    [scopedTasks]
+  );
   const orderNumber = requisitionNumber ?? firstTask?.requisitionNumber;
   const sourceLabel = containerLabel ?? 'No container';
 
@@ -291,6 +297,13 @@ export default function MoveToStagingOrderScreen() {
             <StatusPill label={deliveryTypeLabelOf(firstTask?.deliveryTypeCode) as string} />
           ) : null}
           {pickedTasks.length > 0 ? <StatusPill label={`${pickedTasks.length} to stage`} tone="info" /> : null}
+          <CommentsPill comments={firstTask?.comments} requisitionNumber={orderNumber} />
+          <HandlingBadges
+            codes={handlingInstructions}
+            requisitionNumber={orderNumber}
+            size={22}
+            style={styles.handlingBadges}
+          />
         </View>
       </View>
 

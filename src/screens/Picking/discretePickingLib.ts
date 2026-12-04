@@ -22,6 +22,11 @@ function deliveryTypePriority(code?: DeliveryTypeCode): number {
   return code && DELIVERY_TYPE_PRIORITY[code] !== undefined ? DELIVERY_TYPE_PRIORITY[code] : LOWEST_PRIORITY;
 }
 
+export function mergeCodes(codes: string[], more?: string[]): string[] {
+  const missing = (more ?? []).filter((code) => !codes.includes(code));
+  return missing.length ? [...codes, ...missing] : codes;
+}
+
 /**
  * Group a flat list of open pick tasks into orders. Tasks that share a requisition
  * belong to the same order; order-level fields are taken from the first task seen.
@@ -59,6 +64,8 @@ export function groupTasksIntoOrders(tasks: PickTask[]): DiscretePickingOrder[] 
         taskCount: task.orderTotalTaskCount ?? 0,
         openTaskCount: task.orderOpenTaskCount ?? 0,
         inProgress: false,
+        comments: task.comments ?? [],
+        handlingInstructions: [],
         searchIndex: ''
       });
       searchTokensById.set(requisitionId, new Set<string>());
@@ -71,6 +78,7 @@ export function groupTasksIntoOrders(tasks: PickTask[]): DiscretePickingOrder[] 
     if (!order.assignee && task.assignee) {
       order.assignee = task.assignee;
     }
+    order.handlingInstructions = mergeCodes(order.handlingInstructions, task.handlingInstructions);
     if (task.status === PickTaskStatus.PICKING || task.orderPickStatusCode === OrderPickStatusCode.PARTIALLY_PICKED) {
       order.inProgress = true;
     }

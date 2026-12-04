@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { PICK_TASK_PAGE_SIZE, StagingWorkScope } from '../../apis/picking';
 import BarcodeSearchHeader from '../../components/BarcodeSearchHeader/BarcodeSearchHeader';
 import DiscretePickingCardSkeleton from '../Picking/DiscretePickingCardSkeleton';
+import { HandlingBadges } from '../Picking/HandlingInstructions';
 import EmptyView from '../../components/EmptyView';
 import ListLoadingSkeleton from '../../components/ListLoadingSkeleton';
 import { navigate, resetToRoutes } from '../../NavigationService';
@@ -25,7 +26,7 @@ import {
 } from './moveToStagingLib';
 import Theme from '../../utils/Theme';
 import styles from './moveToStagingStyles';
-import { ListRow, PanelCard, ProgressRow, StatusPill } from './ui';
+import { CommentsPill, ListRow, PanelCard, ProgressRow, StatusPill } from './ui';
 
 type GroupingMode = 'CONTAINER' | 'ORDER';
 
@@ -311,6 +312,13 @@ export default function MoveToStagingListScreen() {
           {linesPill(group.pickedCumulativeCount, group.orderTotalLineCount)}
           <StatusPill label={`${group.pickedLineCount} to stage`} tone="info" />
           {group.hasStockIssue ? <StatusPill label="Stock missing" tone="warning" icon="alert" /> : null}
+          <CommentsPill comments={group.comments} requisitionNumber={group.requisitionNumber} />
+          <HandlingBadges
+            codes={group.handlingInstructions}
+            requisitionNumber={group.requisitionNumber}
+            size={22}
+            style={styles.handlingBadges}
+          />
         </>
       }
       onPress={() => openOrder(group)}
@@ -380,6 +388,13 @@ export default function MoveToStagingListScreen() {
           {item.openLineCount > 0 ? (
             <StatusPill label={`${countLabel(item.openLineCount, 'line')} still to pick`} tone="warning" />
           ) : null}
+          <CommentsPill comments={item.comments} requisitionNumber={item.requisitionNumber} />
+          <HandlingBadges
+            codes={item.handlingInstructions}
+            requisitionNumber={item.requisitionNumber}
+            size={22}
+            style={styles.handlingBadges}
+          />
         </View>
       </View>
     );

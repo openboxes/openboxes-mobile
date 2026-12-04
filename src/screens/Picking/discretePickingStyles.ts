@@ -85,9 +85,11 @@ export default StyleSheet.create({
   },
   additionalInfoRow: {
     flexDirection: 'row',
-    marginTop: 8,
     alignItems: 'center',
     flexWrap: 'wrap'
+  },
+  additionalInfoChip: {
+    marginTop: 8
   },
   chipDefault: {
     height: 28,
