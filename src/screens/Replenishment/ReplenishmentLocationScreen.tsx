@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { Button, Divider, Paragraph, Subheading } from 'react-native-paper';
 
@@ -22,6 +22,15 @@ export function ReplenishmentLocationScreen() {
   const resetLocationScan = locationScan.setValue;
   const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: locationScan.onChange });
   const logScan = useReplenishmentScanLog();
+  // Starting the task and skipping it exclude each other: a skip confirmed while the start is in flight would bring
+  // the next task into view, and the start would then open it without its location scanned. The refs refuse an action
+  // in the same tick, the states disable the scanner and Skip.
+  const starting = useRef(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const skipConfirming = useRef(false);
+  const [isSkipConfirming, setIsSkipConfirming] = useState(false);
+  const currentTaskId = useRef(currentTask?.id);
+  currentTaskId.current = currentTask?.id;
 
   // A skipped task brings another one into view, which needs a fresh scan
   useEffect(() => {
@@ -45,6 +54,9 @@ export function ReplenishmentLocationScreen() {
   const expectedLocation = currentTask.location?.locationNumber;
 
   function handleScan(locationBarcode: string) {
+    if (starting.current || skipConfirming.current) {
+      return;
+    }
     if (!expectedLocation) {
       logScan('LOCATION', 'FAIL', locationBarcode);
       locationScan.fail('There is no pick location assigned to this task.');
@@ -61,7 +73,17 @@ export function ReplenishmentLocationScreen() {
 
     // The scan is the picker's first input on the task: it is assigned to them now, not when it is shown, so a task
     // that is only viewed or skipped stays free for other pickers
+    const taskId = currentTask?.id;
+    starting.current = true;
+    setIsStarting(true);
     startCurrentTask(({ errorMessage }) => {
+      starting.current = false;
+      setIsStarting(false);
+      if (currentTaskId.current !== taskId) {
+        // Another task is in view by now: it needs its own location scan
+        locationScan.setValue(EMPTY_STRING);
+        return;
+      }
       if (errorMessage) {
         logScan('LOCATION', 'FAIL', locationBarcode, expectedLocation, { message: errorMessage });
         locationScan.fail(`Unable to start this task: ${errorMessage}`);
@@ -75,13 +97,30 @@ export function ReplenishmentLocationScreen() {
   }
 
   function handleSkip() {
+    if (starting.current || skipConfirming.current) {
+      return;
+    }
+    const endConfirming = () => {
+      skipConfirming.current = false;
+      setIsSkipConfirming(false);
+    };
+    skipConfirming.current = true;
+    setIsSkipConfirming(true);
     Alert.alert(
       'Skip Replenishment Task',
       'Are you sure you want to skip this task? It will be moved to the end of the list.',
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Skip', style: 'destructive', onPress: skipCurrentTask }
-      ]
+        { text: 'Cancel', style: 'cancel', onPress: endConfirming },
+        {
+          text: 'Skip',
+          style: 'destructive',
+          onPress: () => {
+            endConfirming();
+            skipCurrentTask();
+          }
+        }
+      ],
+      { cancelable: true, onDismiss: endConfirming }
     );
   }
 
@@ -107,7 +146,7 @@ export function ReplenishmentLocationScreen() {
             style={styles.scannerInput}
             label="Pick Location"
             value={locationScan.value}
-            isEnabled={!isSearchOpen}
+            isEnabled={!isSearchOpen && !isStarting && !isSkipConfirming}
             danger={!!locationScan.error}
             onChange={locationScan.onChange}
             onSubmit={handleScan}
@@ -117,7 +156,7 @@ export function ReplenishmentLocationScreen() {
         <ScanErrorText message={locationScan.error} />
 
         {openTasksCount > 1 && (
-          <Button mode="text" style={styles.marginTop} onPress={handleSkip}>
+          <Button mode="text" style={styles.marginTop} disabled={isStarting} onPress={handleSkip}>
             Skip
           </Button>
         )}
