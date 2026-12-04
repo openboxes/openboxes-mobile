@@ -14,6 +14,8 @@ import { getReasonCodesAction } from '../../redux/actions/others';
 import { ReasonCode } from '../../types/picking';
 import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
+import { HandlingInstructions } from './HandlingInstructions';
+import { OrderCommentsItem } from './OrderComments';
 import { proceedToNextOrComplete } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
@@ -154,6 +156,10 @@ export default function PickingPickQuantityScreen() {
               locationType={currentTask.destinationLocationType}
               address={currentTask.destinationAddress}
             />
+            <HandlingInstructions
+              requirements={currentTask.handlingRequirements}
+              requisitionNumber={currentTask.requisitionNumber}
+            />
             <ProductDetails.List
               items={[
                 {
@@ -185,6 +191,7 @@ export default function PickingPickQuantityScreen() {
               showKeyboardOnMount
               autoSubmitTimeout={0}
               keyboardType="number-pad"
+              acceptsScans={false}
               leftIcon={<QuantityIcon size={24} />}
               label="Quantity Picked"
               value={quantityPicked}
@@ -192,6 +199,7 @@ export default function PickingPickQuantityScreen() {
               onChange={setQuantityPicked}
               onSubmit={handleSubmit}
             />
+            <OrderCommentsItem comments={currentTask.comments} requisitionNumber={currentTask.requisitionNumber} />
 
             <Button mode="contained" style={styles.marginTop} onPress={handleSubmit}>
               Confirm Quantity

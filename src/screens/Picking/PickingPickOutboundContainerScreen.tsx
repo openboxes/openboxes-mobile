@@ -1,7 +1,7 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
 import * as React from 'react';
 import { Alert, ScrollView, View } from 'react-native';
-import { Divider, Paragraph, Subheading } from 'react-native-paper';
+import { Button, Divider, Paragraph, Subheading } from 'react-native-paper';
 
 import { ProductDetails } from '../../components/ProductDetails';
 import { ScanErrorText } from '../../components/ScanErrorText';
@@ -11,12 +11,25 @@ import { useSearchButton } from '../../components/SearchButton/useSearchButton';
 import { EMPTY_STRING, HYPHEN } from '../../constants';
 import { useScanField } from '../../hooks/useScanField';
 import { navigate } from '../../NavigationService';
-import { ReasonCode } from '../../types/picking';
+import { PickTask, ReasonCode } from '../../types/picking';
 import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
+import { HandlingInstructions } from './HandlingInstructions';
+import { OrderCommentsItem } from './OrderComments';
 import { revalidateTaskAndProceed } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
+
+// A partly picked task records one container, so the rest of it has to go into the same one
+function initialContainerLabelOf(task: PickTask) {
+  const container = task.quantityPicked > 0 ? task.outboundContainer : undefined;
+  if (!container) {
+    return undefined;
+  }
+  return task.employeeLocation
+    ? container.name || container.locationNumber
+    : container.locationNumber || container.name;
+}
 
 type PickingPickOutboundContainerScreenProps = RouteProp<
   { PickingPickOutboundContainer: { reasonCode?: ReasonCode; quantityPicked?: string } },
@@ -45,7 +58,14 @@ export default function PickingPickOutboundContainerScreen() {
     return null;
   }
 
+  const initialContainerLabel = initialContainerLabelOf(currentTask);
+  const canBypass =
+    currentTask.outboundContainerBypassAllowed && (!initialContainerLabel || currentTask.employeeLocation);
+
   function handleScan(containerId: string) {
+    // An empty value means the picker bypassed the scan; the backend then substitutes their own container.
+    const containerIdOrNull = containerId || null;
+
     if (!currentTask) {
       containerScan.fail('No current pick task available.');
       return;
@@ -54,7 +74,7 @@ export default function PickingPickOutboundContainerScreen() {
     if (parsedQuantityPicked !== undefined && parsedQuantityPicked < currentTask.quantityRequired) {
       // Handle Short Pick
       shortPickTask(
-        containerId,
+        containerIdOrNull,
         parsedQuantityPicked,
         ({ errorMessage }) => {
           if (errorMessage) {
@@ -97,7 +117,7 @@ export default function PickingPickOutboundContainerScreen() {
       return;
     }
 
-    pickCurrentTask(containerId, ({ errorMessage }) => {
+    pickCurrentTask(containerIdOrNull, ({ errorMessage }) => {
       if (errorMessage) {
         containerScan.fail(errorMessage);
         return;
@@ -141,6 +161,10 @@ export default function PickingPickOutboundContainerScreen() {
             locationType={currentTask.destinationLocationType}
             address={currentTask.destinationAddress}
           />
+          <HandlingInstructions
+            requirements={currentTask.handlingRequirements}
+            requisitionNumber={currentTask.requisitionNumber}
+          />
           <ProductDetails.List
             items={[
               {
@@ -169,7 +193,9 @@ export default function PickingPickOutboundContainerScreen() {
         <View style={[styles.wrapperWithPadding]}>
           <Subheading style={styles.subheading}>Scan Outbound Container</Subheading>
           <Paragraph style={styles.paragraph}>
-            Point your barcode scanner at the outbound container or use search to find it.
+            {initialContainerLabel
+              ? `Part of this item is already in ${initialContainerLabel}. Pick the rest into the same container.`
+              : 'Point your barcode scanner at the outbound container or use search to find it.'}
           </Paragraph>
 
           <View style={styles.scannerRow}>
@@ -182,9 +208,21 @@ export default function PickingPickOutboundContainerScreen() {
               onChange={containerScan.onChange}
               onSubmit={handleScan}
             />
-            <SearchButton searchType="container" {...searchButtonProps} />
+            <SearchButton searchType="outboundContainer" {...searchButtonProps} />
           </View>
           <ScanErrorText message={containerScan.error} />
+          <OrderCommentsItem comments={currentTask.comments} requisitionNumber={currentTask.requisitionNumber} />
+
+          {canBypass ? (
+            <Button
+              mode="outlined"
+              icon="cart-off"
+              style={[styles.marginTop, styles.fullWidth]}
+              onPress={() => handleScan(EMPTY_STRING)}
+            >
+              Continue without a container
+            </Button>
+          ) : null}
         </View>
       </ProductDetails.Provider>
     </ScrollView>

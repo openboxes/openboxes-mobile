@@ -72,7 +72,7 @@ export function stockAdjustments(requestBody: any) {
 }
 
 export function searchBarcode(id: string) {
-  return apiClient.get(`/globalSearch/${id}`, {});
+  return apiClient.get(`/globalSearch?id=${encodeURIComponent(id)}`, {});
 }
 
 export function getProductByBarcode(barcode: string) {
@@ -82,5 +82,11 @@ export function getProductByBarcode(barcode: string) {
 export function updateProductIdentifier(id: string, type: string, value: string) {
   return apiClient.put(`/mobile/products/${id}/identifiers`, {
     identifier: { type, value }
+  });
+}
+
+export function removeProductIdentifier(id: string, type: string) {
+  return apiClient.put(`/mobile/products/${id}/identifiers`, {
+    identifier: { type, clear: true }
   });
 }
