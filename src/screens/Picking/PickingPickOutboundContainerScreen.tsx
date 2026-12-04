@@ -162,7 +162,7 @@ export default function PickingPickOutboundContainerScreen() {
             address={currentTask.destinationAddress}
           />
           <HandlingInstructions
-            codes={currentTask.handlingInstructions}
+            requirements={currentTask.handlingRequirements}
             requisitionNumber={currentTask.requisitionNumber}
           />
           <ProductDetails.List

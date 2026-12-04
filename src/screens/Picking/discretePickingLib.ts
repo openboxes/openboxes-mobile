@@ -1,6 +1,7 @@
 import {
   DeliveryTypeCode,
   DiscretePickingOrder,
+  HandlingRequirements,
   OrderPickStatusCode,
   PickTask,
   PickTaskStatus
@@ -22,9 +23,17 @@ function deliveryTypePriority(code?: DeliveryTypeCode): number {
   return code && DELIVERY_TYPE_PRIORITY[code] !== undefined ? DELIVERY_TYPE_PRIORITY[code] : LOWEST_PRIORITY;
 }
 
-export function mergeCodes(codes: string[], more?: string[]): string[] {
-  const missing = (more ?? []).filter((code) => !codes.includes(code));
-  return missing.length ? [...codes, ...missing] : codes;
+export function mergeRequirements(
+  requirements: HandlingRequirements,
+  more?: HandlingRequirements | null
+): HandlingRequirements {
+  const merged = { ...requirements };
+  (Object.keys(more ?? {}) as (keyof HandlingRequirements)[]).forEach((key) => {
+    if (more?.[key]) {
+      merged[key] = true;
+    }
+  });
+  return merged;
 }
 
 /**
@@ -65,7 +74,7 @@ export function groupTasksIntoOrders(tasks: PickTask[]): DiscretePickingOrder[] 
         openTaskCount: task.orderOpenTaskCount ?? 0,
         inProgress: false,
         comments: task.comments ?? [],
-        handlingInstructions: [],
+        handlingRequirements: {},
         searchIndex: ''
       });
       searchTokensById.set(requisitionId, new Set<string>());
@@ -78,7 +87,7 @@ export function groupTasksIntoOrders(tasks: PickTask[]): DiscretePickingOrder[] 
     if (!order.assignee && task.assignee) {
       order.assignee = task.assignee;
     }
-    order.handlingInstructions = mergeCodes(order.handlingInstructions, task.handlingInstructions);
+    order.handlingRequirements = mergeRequirements(order.handlingRequirements, task.handlingRequirements);
     if (task.status === PickTaskStatus.PICKING || task.orderPickStatusCode === OrderPickStatusCode.PARTIALLY_PICKED) {
       order.inProgress = true;
     }

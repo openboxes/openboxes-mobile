@@ -43,9 +43,13 @@ export type DestinationAddress = {
   description?: string | null;
 };
 
-export enum HandlingInstructionCode {
-  HOLD_UNTIL_COMPLETE = 'HOLD_UNTIL_COMPLETE'
-}
+export type HandlingRequirements = {
+  holdUntilComplete?: boolean;
+  coldChain?: boolean;
+  controlledSubstance?: boolean;
+  hazardousMaterial?: boolean;
+  reconditioned?: boolean;
+};
 
 export type OrderComment = {
   id: string;
@@ -80,7 +84,7 @@ export type PickTask = {
   hasStockIssue?: boolean | null;
   stagingLocation?: Location | null;
   comments?: OrderComment[];
-  handlingInstructions?: string[];
+  handlingRequirements?: HandlingRequirements | null;
 
   product: Product;
   inventoryItem: InventoryItem;
@@ -135,7 +139,7 @@ export type DiscretePickingOrder = {
   /** true when at least one line of this order has already been started or picked */
   inProgress: boolean;
   comments: OrderComment[];
-  handlingInstructions: string[];
+  handlingRequirements: HandlingRequirements;
   /** lowercased blob of order number, destination, product names and product codes for search */
   searchIndex: string;
 };
@@ -231,7 +235,7 @@ export type StagingOrderGroup = {
   orderTotalLineCount: number;
   hasStockIssue: boolean;
   comments: OrderComment[];
-  handlingInstructions: string[];
+  handlingRequirements: HandlingRequirements;
   searchIndex: string;
 };
 
@@ -262,6 +266,6 @@ export type StagingOrderRollup = {
   orderTotalLineCount: number;
   isSplitAcrossContainers: boolean;
   comments: OrderComment[];
-  handlingInstructions: string[];
+  handlingRequirements: HandlingRequirements;
   searchIndex: string;
 };

@@ -7,10 +7,10 @@ import { useDispatch } from 'react-redux';
 
 import { goBack, navigate } from '../../NavigationService';
 import { getOrderStagingDetailAction } from '../../redux/actions/picking';
-import { PickTask, PickTaskStatus } from '../../types/picking';
+import { HandlingRequirements, PickTask, PickTaskStatus } from '../../types/picking';
 import Theme from '../../utils/Theme';
 import { HandlingBadges } from '../Picking/HandlingInstructions';
-import { mergeCodes } from '../Picking/discretePickingLib';
+import { mergeRequirements } from '../Picking/discretePickingLib';
 import { countLabel, deliveryTypeLabelOf, stagingLocationLabel } from './moveToStagingLib';
 import styles from './moveToStagingStyles';
 import { ActionButton, CommentsPill, ListRow, SectionLabel, StatusPill } from './ui';
@@ -179,8 +179,12 @@ export default function MoveToStagingOrderScreen() {
   );
 
   const firstTask = scopedTasks[0];
-  const handlingInstructions = React.useMemo(
-    () => scopedTasks.reduce<string[]>((codes, task) => mergeCodes(codes, task.handlingInstructions), []),
+  const handlingRequirements = React.useMemo(
+    () =>
+      scopedTasks.reduce<HandlingRequirements>(
+        (requirements, task) => mergeRequirements(requirements, task.handlingRequirements),
+        {}
+      ),
     [scopedTasks]
   );
   const orderNumber = requisitionNumber ?? firstTask?.requisitionNumber;
@@ -299,7 +303,7 @@ export default function MoveToStagingOrderScreen() {
           {pickedTasks.length > 0 ? <StatusPill label={`${pickedTasks.length} to stage`} tone="info" /> : null}
           <CommentsPill comments={firstTask?.comments} requisitionNumber={orderNumber} />
           <HandlingBadges
-            codes={handlingInstructions}
+            requirements={handlingRequirements}
             requisitionNumber={orderNumber}
             size={22}
             style={styles.handlingBadges}

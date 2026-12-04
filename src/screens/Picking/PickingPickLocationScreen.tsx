@@ -114,7 +114,7 @@ export default function PickingPickLocationScreen() {
             address={currentTask.destinationAddress}
           />
           <HandlingInstructions
-            codes={currentTask.handlingInstructions}
+            requirements={currentTask.handlingRequirements}
             requisitionNumber={currentTask.requisitionNumber}
           />
           <ProductDetails.List

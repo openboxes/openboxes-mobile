@@ -7,7 +7,7 @@ import {
   StagingOrderRollup
 } from '../../types/picking';
 import { DELIVERY_TYPES } from '../Picking/constants';
-import { mergeCodes } from '../Picking/discretePickingLib';
+import { mergeRequirements } from '../Picking/discretePickingLib';
 
 export const NO_CONTAINER_KEY = 'NO_CONTAINER';
 
@@ -104,7 +104,7 @@ export function groupIntoOrderGroups(tasks: PickTask[]): StagingOrderGroup[] {
         orderTotalLineCount: task.orderTotalTaskCount ?? 0,
         hasStockIssue: false,
         comments: task.comments ?? [],
-        handlingInstructions: [],
+        handlingRequirements: {},
         searchIndex: ''
       });
       productTokens.set(key, new Set<string>());
@@ -116,7 +116,7 @@ export function groupIntoOrderGroups(tasks: PickTask[]): StagingOrderGroup[] {
     if (task.hasStockIssue) {
       group.hasStockIssue = true;
     }
-    group.handlingInstructions = mergeCodes(group.handlingInstructions, task.handlingInstructions);
+    group.handlingRequirements = mergeRequirements(group.handlingRequirements, task.handlingRequirements);
     taskCountByRequisitionId.set(task.requisitionId, (taskCountByRequisitionId.get(task.requisitionId) ?? 0) + 1);
 
     const tokens = productTokens.get(key);
@@ -192,7 +192,7 @@ export function groupByOrder(tasks: PickTask[]): StagingOrderRollup[] {
         orderTotalLineCount: 0,
         isSplitAcrossContainers: false,
         comments: group.comments,
-        handlingInstructions: [],
+        handlingRequirements: {},
         searchIndex: ''
       });
     }
@@ -200,7 +200,7 @@ export function groupByOrder(tasks: PickTask[]): StagingOrderRollup[] {
     const rollup = rollups.get(group.requisitionId) as StagingOrderRollup;
     rollup.groups.push(group);
     rollup.pickedLineCount += group.pickedLineCount;
-    rollup.handlingInstructions = mergeCodes(rollup.handlingInstructions, group.handlingInstructions);
+    rollup.handlingRequirements = mergeRequirements(rollup.handlingRequirements, group.handlingRequirements);
     // Every group of this order already carries the same order-wide fallback, but take
     // the max rather than the first so a genuine disagreement between backend values
     // can never round the total down.
