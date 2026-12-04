@@ -39,6 +39,10 @@ export function ReplenishmentStagingLocationScreen() {
   const [containerIndex, setContainerIndex] = useState(0);
 
   const hasRequestedTasks = useRef(false);
+  // A drop in progress: another scan is refused until it reports back, or it would stage a container the server
+  // has already staged. The ref refuses a scan in the same tick.
+  const submitting = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasLoadedTasks, setHasLoadedTasks] = useState(false);
 
   useEffect(() => {
@@ -91,11 +95,15 @@ export function ReplenishmentStagingLocationScreen() {
   }
 
   function handleScan(stagingLocationId: string) {
-    if (!stagingLocationId) {
+    if (!stagingLocationId || submitting.current) {
       return;
     }
 
+    submitting.current = true;
+    setIsSubmitting(true);
     dropContainerAtStagingLocation(current.container.id, stagingLocationId, ({ errorMessage }) => {
+      submitting.current = false;
+      setIsSubmitting(false);
       if (errorMessage) {
         logScan('STAGING', 'FAIL', stagingLocationId, undefined, {
           message: `${containerNumber}: ${errorMessage}`
@@ -161,7 +169,7 @@ export function ReplenishmentStagingLocationScreen() {
             style={styles.scannerInput}
             label="Staging Location ID"
             value={stagingScan.value}
-            isEnabled={!isSearchOpen}
+            isEnabled={!isSearchOpen && !isSubmitting}
             danger={!!stagingScan.error}
             onChange={stagingScan.onChange}
             onSubmit={handleScan}

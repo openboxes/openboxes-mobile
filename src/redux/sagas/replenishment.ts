@@ -1,4 +1,4 @@
-import { call, put, select, takeLatest } from 'redux-saga/effects';
+import { call, put, select, takeEvery, takeLatest } from 'redux-saga/effects';
 
 import * as api from '../../apis';
 import { hideScreenLoading, showScreenLoading } from '../actions/main';
@@ -224,8 +224,10 @@ export default function* watcher() {
   yield takeLatest(GET_REPLENISHMENT_LISTS_REQUEST, getReplenishmentListsAction);
   yield takeLatest(GET_REPLENISHMENT_TASKS_REQUEST, getReplenishmentTasksAction);
   yield takeLatest(GET_REPLENISHMENT_TASK_BY_ID_REQUEST, getReplenishmentTaskByIdAction);
-  yield takeLatest(START_REPLENISHMENT_TASK_REQUEST, startReplenishmentTaskAction);
-  yield takeLatest(PICK_REPLENISHMENT_TASK_REQUEST, pickReplenishmentTaskAction);
-  yield takeLatest(SHORT_PICK_REPLENISHMENT_TASK_REQUEST, shortPickReplenishmentTaskAction);
-  yield takeLatest(DROP_REPLENISHMENT_CONTAINER_REQUEST, dropReplenishmentContainerAction);
+  // A request that changes the server's state always reports back: a later one must not cancel its callback while
+  // the server still commits it (the screens refuse a second scan while one is in progress)
+  yield takeEvery(START_REPLENISHMENT_TASK_REQUEST, startReplenishmentTaskAction);
+  yield takeEvery(PICK_REPLENISHMENT_TASK_REQUEST, pickReplenishmentTaskAction);
+  yield takeEvery(SHORT_PICK_REPLENISHMENT_TASK_REQUEST, shortPickReplenishmentTaskAction);
+  yield takeEvery(DROP_REPLENISHMENT_CONTAINER_REQUEST, dropReplenishmentContainerAction);
 }

@@ -1,5 +1,5 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button, Divider, Paragraph, Subheading } from 'react-native-paper';
 
@@ -36,6 +36,10 @@ export default function ReplenishmentContainerScreen() {
   const resetContainerScan = containerScan.setValue;
   const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: containerScan.onChange });
   const logScan = useReplenishmentScanLog();
+  // A pick in progress (with a short pick's reload of reallocated tasks): another scan is refused until it reports
+  // back, or it would act on a task the server has already moved on from. The ref refuses a scan in the same tick.
+  const submitting = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     resetContainerScan(EMPTY_STRING);
@@ -59,6 +63,9 @@ export default function ReplenishmentContainerScreen() {
   const parsedQuantityPicked = params?.quantityPicked !== undefined ? Number(params.quantityPicked) : qtyRemaining;
 
   function handleScan(containerId: string) {
+    if (submitting.current) {
+      return;
+    }
     if (!containerId) {
       logScan('CONTAINER', 'FAIL', containerId, undefined, { quantity: parsedQuantityPicked, message: 'Empty scan' });
       containerScan.fail('Please scan or enter a valid Replenishment Container ID.');
@@ -66,6 +73,8 @@ export default function ReplenishmentContainerScreen() {
     }
 
     const onPicked = ({ errorMessage, tasks }: { errorMessage?: string; tasks?: ReplenishmentTask[] }) => {
+      submitting.current = false;
+      setIsSubmitting(false);
       if (errorMessage) {
         logScan('CONTAINER', 'FAIL', containerId, undefined, { quantity: parsedQuantityPicked, message: errorMessage });
         containerScan.fail(errorMessage);
@@ -77,6 +86,8 @@ export default function ReplenishmentContainerScreen() {
       proceedToNextTask({ tasks: tasks ?? allTasks, currentTaskIndex, goToTask });
     };
 
+    submitting.current = true;
+    setIsSubmitting(true);
     if (parsedQuantityPicked < qtyRemaining) {
       shortPickTask(containerId, parsedQuantityPicked, onPicked, params?.reasonCode?.name);
       return;
@@ -115,7 +126,7 @@ export default function ReplenishmentContainerScreen() {
             style={styles.scannerInput}
             label="Replenishment Container ID"
             value={containerScan.value}
-            isEnabled={!isSearchOpen}
+            isEnabled={!isSearchOpen && !isSubmitting}
             danger={!!containerScan.error}
             onChange={containerScan.onChange}
             onSubmit={handleScan}

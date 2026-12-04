@@ -314,7 +314,9 @@ export function ReplenishmentProvider({ children }: { children: ReactNode }) {
           }
 
           dispatch(
-            // In a sequential session, the reload also brings new open tasks of other lists: they join the run
+            // In a sequential session, the reload also brings new open tasks of other lists: they join the run.
+            // The container screen waits for this callback before taking another scan: no other task load may be
+            // dispatched meanwhile, as one would cancel this one (takeLatest) and the callback with it
             getReplenishmentTasksAction(currentList?.id, ({ response: openTasksResponse }) => {
               // When the reload fails, the session goes on with the tasks it has
               const tasksWithReallocated = appendNewTasks(tasks, availableTasks(openTasksResponse?.data ?? []));
