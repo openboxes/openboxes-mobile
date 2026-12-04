@@ -13,6 +13,8 @@ import showPopup from '../../components/Popup';
 import { searchInternalLocations } from '../../redux/actions/locations';
 import { hideScreenLoading, showScreenLoading } from '../../redux/actions/main';
 import { createPutawayOderAction } from '../../redux/actions/putaways';
+import { putawayCandidateKey } from '../../utils/putawayCandidate';
+import { putawayResultMessage } from './lib';
 import { RootState } from '../../redux/reducers';
 import styles from './styles';
 import { DispatchProps, Props, State } from './types';
@@ -111,15 +113,21 @@ class PutawayItem extends Component<Props, State> {
       sortBy: null
     };
 
-    createPutawayOderAction(data, ({ message, error, response }) => {
-      ToastAndroid.show(message, ToastAndroid.SHORT);
+    createPutawayOderAction(data, ({ message, error, errorMessage, response }) => {
+      const text = putawayResultMessage({ message, error, errorMessage });
+      if (text) {
+        // Long enough to read the server's reason when the putaway was refused
+        ToastAndroid.show(text, error ? ToastAndroid.LONG : ToastAndroid.SHORT);
+      }
       if (!error) {
         const putAway = response?.data;
         const putAwayItem = _.get(response, 'data.putawayItems[0]', {});
         this.props.navigation.navigate('PutawayItemDetail', {
           putAway,
           putAwayItem,
-          candidateQuantity: item.quantity
+          candidateQuantity: item.quantity,
+          // The putaway may go to another bin than the candidate's preset one, so its own key cannot identify it
+          candidateKey: putawayCandidateKey(item)
         });
       }
     });

@@ -78,11 +78,13 @@ import PickCompleteScreen from './screens/Picking/PickCompleteScreen';
 import MoveToStagingListScreen from './screens/MoveToStaging/MoveToStagingListScreen';
 import MoveToStagingOrderScreen from './screens/MoveToStaging/MoveToStagingOrderScreen';
 import StagingLocationScreen from './screens/MoveToStaging/StagingLocationScreen';
+import ReplenishmentListScreen from './screens/Replenishment/ReplenishmentListScreen';
 import { ReplenishmentLocationScreen } from './screens/Replenishment/ReplenishmentLocationScreen';
 import { ReplenishmentProductScreen } from './screens/Replenishment/ReplenishmentProductScreen';
-import ReplenishmentOutboundContainerScreen from './screens/Replenishment/ReplenishmentOutboundContainerScreen';
+import ReplenishmentContainerScreen from './screens/Replenishment/ReplenishmentContainerScreen';
 import ReplenishmentPickQuantityScreen from './screens/Replenishment/ReplenishmentPickQuantityScreen';
 import { ReplenishmentStagingLocationScreen } from './screens/Replenishment/ReplenishmentStagingLocationScreen';
+import ReplenishmentSummaryScreen from './screens/Replenishment/ReplenishmentSummaryScreen';
 import Transfer from './screens/Transfer';
 import Transfers from './screens/Transfers';
 import TransferDetails from './screens/TransfersDetails';
@@ -417,6 +419,11 @@ class Main extends Component<Props, State> {
                 options={{ title: 'Staging Location' }}
               />
               <Stack.Screen
+                name="ReplenishmentList"
+                component={ReplenishmentListScreen}
+                options={{ title: 'Replenishment' }}
+              />
+              <Stack.Screen
                 name="ReplenishmentPickingLocation"
                 component={ReplenishmentLocationScreen}
                 options={{ title: 'Replenishment Location' }}
@@ -432,9 +439,14 @@ class Main extends Component<Props, State> {
                 options={{ title: 'Replenishment Quantity' }}
               />
               <Stack.Screen
-                name="ReplenishmentOutboundContainer"
-                component={ReplenishmentOutboundContainerScreen}
-                options={{ title: 'Replenishment Outbound Container' }}
+                name="ReplenishmentContainer"
+                component={ReplenishmentContainerScreen}
+                options={{ title: 'Replenishment Container' }}
+              />
+              <Stack.Screen
+                name="ReplenishmentSummary"
+                component={ReplenishmentSummaryScreen}
+                options={{ title: 'Replenishment Summary' }}
               />
               <Stack.Screen
                 name="ReplenishmentStagingLocation"
