@@ -12,10 +12,10 @@ import { useScanFlash } from '../../components/ScanFlash';
 import { ScannerInput } from '../../components/ScannerInput';
 import { SearchButton } from '../../components/SearchButton';
 import { useSearchButton } from '../../components/SearchButton/useSearchButton';
+import { useProductLookup } from '../../hooks/useProductLookup';
 import { getPutawayDetailsByContainerId } from '../../redux/actions/putaways';
 import { RootState } from '../../redux/reducers';
 import { SortationTask } from '../../types/sortation';
-import { isProductBarcodeValid } from '../../utils/utils';
 import styles from './styles';
 
 type RootStackParamList = {
@@ -101,6 +101,7 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
   const [searchTerm, setSearchTerm] = useState('');
   const [scanError, setScanError] = useState<string | null>(null);
   const { flash } = useScanFlash();
+  const { lookup } = useProductLookup();
   const [expandedZones, setExpandedZones] = useState<{ [key: string]: boolean }>({});
   // A hardware scan fires onChange and onSubmit in the same tick, so state would still read its previous value here.
   const enteredManually = useRef(true);
@@ -134,21 +135,35 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
     if (!trimmed) {
       return;
     }
-    const matches = (putawayTasks ?? []).filter((task) => isProductBarcodeValid(trimmed, task.inventoryItem?.product));
+    const wasEnteredManually = enteredManually.current;
 
-    if (matches.length === 1) {
-      flash('pass');
-      navigateToTask(matches[0], enteredManually.current);
-      return;
-    }
-    if (matches.length > 1) {
-      setSearchTerm(matches[0].inventoryItem?.product?.productCode ?? trimmed);
-      return;
-    }
+    lookup(trimmed, ({ productIds, error }) => {
+      if (error) {
+        resetFilters();
+        setScanError(error);
+        flash('fail');
+        return;
+      }
 
-    resetFilters();
-    setScanError(`No putaway task found for the scanned product (${trimmed}).`);
-    flash('fail');
+      const matches = (putawayTasks ?? []).filter((task) => {
+        const productId = task.inventoryItem?.product?.id;
+        return !!productId && !!productIds?.includes(productId);
+      });
+
+      if (matches.length === 1) {
+        flash('pass');
+        navigateToTask(matches[0], wasEnteredManually);
+        return;
+      }
+      if (matches.length > 1) {
+        setSearchTerm(matches[0].inventoryItem?.product?.productCode ?? trimmed);
+        return;
+      }
+
+      resetFilters();
+      setScanError(`No putaway task found for the scanned product (${trimmed}).`);
+      flash('fail');
+    });
   };
 
   const handleSearchSelect = (productCode: string) => {

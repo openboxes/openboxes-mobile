@@ -34,6 +34,8 @@ export const SEARCH_BARCODE_SUCCESS = 'SEARCH_BARCODE_SUCCESS';
 
 export const GET_SORTATION_DETAILS_BY_BARCODE = 'GET_SORTATION_DETAILS_BY_BARCODE';
 
+export const LOOKUP_PRODUCTS_BY_CODE_REQUEST = 'LOOKUP_PRODUCTS_BY_CODE_REQUEST';
+
 export const UPDATE_PRODUCT_IDENTIFIER_REQUEST = 'UPDATE_PRODUCT_IDENTIFIER_REQUEST';
 export const UPDATE_PRODUCT_IDENTIFIER_SUCCESS = 'UPDATE_PRODUCT_IDENTIFIER_SUCCESS';
 export const UPDATE_PRODUCT_IDENTIFIER_FAIL = 'UPDATE_PRODUCT_IDENTIFIER_FAIL';
@@ -159,6 +161,14 @@ export function removeProductIdentifierAction(id: string, type: string, callback
   return {
     type: UPDATE_PRODUCT_IDENTIFIER_REQUEST,
     payload: { id, type, remove: true },
+    callback
+  };
+}
+
+export function lookupProductsByCodeAction(code: string, callback: (data: any) => void) {
+  return {
+    type: LOOKUP_PRODUCTS_BY_CODE_REQUEST,
+    payload: { code },
     callback
   };
 }
