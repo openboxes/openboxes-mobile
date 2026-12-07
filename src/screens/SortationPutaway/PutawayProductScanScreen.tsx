@@ -10,11 +10,11 @@ import { ScannerInput } from '../../components/ScannerInput';
 import { SearchButton } from '../../components/SearchButton';
 import { useSearchButton } from '../../components/SearchButton/useSearchButton';
 import { EMPTY_STRING } from '../../constants';
+import { useProductLookup } from '../../hooks/useProductLookup';
 import { useScanField } from '../../hooks/useScanField';
 import { navigate } from '../../NavigationService';
 import { RootState } from '../../redux/reducers';
 import { SortationTask } from '../../types/sortation';
-import { isProductBarcodeValid } from '../../utils/utils';
 import PutawayDetails from './PutawayDetails';
 import { SkipButton } from './SkipButton';
 import styles from './styles';
@@ -38,6 +38,7 @@ export default function PutawayProductScanScreen() {
   const putawayTasks = useSelector((state: RootState) => state.putawayReducer.putawayTasks) as SortationTask[];
   const putawayDetails = task ?? putawayTasks?.[currentTaskIndex];
   const productScan = useScanField();
+  const { lookup } = useProductLookup();
   const resetProductScan = productScan.setValue;
   const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange });
 
@@ -58,20 +59,26 @@ export default function PutawayProductScanScreen() {
 
   function handleProcessing(code: string) {
     const product = putawayDetails.inventoryItem?.product;
-    const isValid = isProductBarcodeValid(code, product);
 
-    if (!isValid) {
-      productScan.fail(`Incorrect product scanned (${code}). Expected: ${product?.productCode}.`);
-      return;
-    }
+    lookup(code, ({ productIds, error }) => {
+      if (error) {
+        productScan.fail(error);
+        return;
+      }
 
-    productScan.pass();
-    navigate('SortationPutawayQuantity', {
-      currentTaskIndex,
-      isDirectPutaway,
-      isUserDirected,
-      containerId,
-      task
+      if (!product?.id || !productIds?.includes(product.id)) {
+        productScan.fail(`Incorrect product scanned (${code}). Expected: ${product?.productCode}.`);
+        return;
+      }
+
+      productScan.pass();
+      navigate('SortationPutawayQuantity', {
+        currentTaskIndex,
+        isDirectPutaway,
+        isUserDirected,
+        containerId,
+        task
+      });
     });
   }
 
