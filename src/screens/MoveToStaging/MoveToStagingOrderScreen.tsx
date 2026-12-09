@@ -11,7 +11,13 @@ import { HandlingRequirements, PickTask, PickTaskStatus } from '../../types/pick
 import Theme from '../../utils/Theme';
 import { HandlingBadges } from '../Picking/HandlingInstructions';
 import { mergeRequirements } from '../Picking/discretePickingLib';
-import { countLabel, deliveryTypeLabelOf, stagingLocationLabel } from './moveToStagingLib';
+import {
+  countLabel,
+  deliveryTypeLabelOf,
+  stagedLocationsLabel,
+  stagedTaskCountOf,
+  stagingLocationLabel
+} from './moveToStagingLib';
 import styles from './moveToStagingStyles';
 import { ActionButton, CommentsPill, ListRow, SectionLabel, StatusPill } from './ui';
 
@@ -286,6 +292,8 @@ export default function MoveToStagingOrderScreen() {
   // from one already staged there, and only the first keeps this order on the outstanding list.
   const pickedElsewhere = tasks.filter((task) => task.status === PickTaskStatus.PICKED && !isInScope(task)).length;
   const rows = [...pickedTasks, ...stagedTasks];
+  const orderStagedLocations = firstTask?.orderStagedLocations ?? [];
+  const orderStagedCount = stagedTaskCountOf(orderStagedLocations);
 
   return (
     <View style={styles.screenContainer}>
@@ -295,6 +303,12 @@ export default function MoveToStagingOrderScreen() {
           Showing the {countLabel(containerLineCount, 'line')} picked into {sourceLabel}.
           {openLineCount > 0 ? ` ${countLabel(openLineCount, 'line')} on this order still unpicked.` : ''}
         </Text>
+        {orderStagedLocations.length > 0 ? (
+          <Text style={styles.headerStaged}>
+            {countLabel(orderStagedCount, 'line')} of this order {orderStagedCount === 1 ? 'is' : 'are'} already staged
+            at {stagedLocationsLabel(orderStagedLocations)}.
+          </Text>
+        ) : null}
         <View style={styles.pillRow}>
           <StatusPill label={sourceLabel} icon={containerIconFor(outboundContainerId, firstTask?.employeeLocation)} />
           {deliveryTypeLabelOf(firstTask?.deliveryTypeCode) ? (

@@ -58,6 +58,11 @@ export type OrderComment = {
   sender?: string | null;
 };
 
+export type OrderStagedLocation = {
+  location: Location;
+  taskCount: number;
+};
+
 export type PickTask = {
   id: string;
   identifier: string;
@@ -105,6 +110,8 @@ export type PickTask = {
   orderTotalTaskCount?: number | null;
   orderOpenTaskCount?: number | null;
   orderPickStatusCode?: OrderPickStatusCode | null;
+  /** Where the staged lines of this order sit, most lines first */
+  orderStagedLocations?: OrderStagedLocation[] | null;
 
   dateRequested?: string | null;
   dateAssigned?: string | null;
@@ -236,6 +243,7 @@ export type StagingOrderGroup = {
   hasStockIssue: boolean;
   comments: OrderComment[];
   handlingRequirements: HandlingRequirements;
+  orderStagedLocations: OrderStagedLocation[];
   searchIndex: string;
 };
 
@@ -267,5 +275,6 @@ export type StagingOrderRollup = {
   isSplitAcrossContainers: boolean;
   comments: OrderComment[];
   handlingRequirements: HandlingRequirements;
+  orderStagedLocations: OrderStagedLocation[];
   searchIndex: string;
 };

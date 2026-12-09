@@ -1,6 +1,7 @@
 import Location from '../../data/location/Location';
 import {
   DeliveryTypeCode,
+  OrderStagedLocation,
   PickTask,
   StagingContainerGroup,
   StagingOrderGroup,
@@ -47,6 +48,81 @@ export function stagingLocationLabel(location: Location): string {
     return location.name;
   }
   return `${location.name} (${location.locationNumber})`;
+}
+
+export function binNumberOf(location: Location): string {
+  return location.locationNumber || location.name;
+}
+
+export function stagedLocationsLabel(locations: OrderStagedLocation[]): string {
+  if (locations.length === 1) {
+    return stagingLocationLabel(locations[0].location);
+  }
+  return locations.map(({ location }) => binNumberOf(location)).join(' · ');
+}
+
+export function stagedTaskCountOf(locations: OrderStagedLocation[]): number {
+  return locations.reduce((total, { taskCount }) => total + taskCount, 0);
+}
+
+export function stagedBinsLabel(locations: OrderStagedLocation[]): string {
+  return locations.map(({ location }) => binNumberOf(location)).join(', ');
+}
+
+export function stagedPillLabel(locations: OrderStagedLocation[]): string {
+  return `Staged at ${stagedBinsLabel(locations)} · ${stagedTaskCountOf(locations)}`;
+}
+
+// A scan or a search gives the bin number, the "Use" shortcut gives the id
+function isLocationCode(code: string, location: Location): boolean {
+  return code === location.id || code.toLowerCase() === location.locationNumber?.toLowerCase();
+}
+
+export function matchesStagedLocation(code: string, locations: OrderStagedLocation[]): boolean {
+  return locations.some(({ location }) => isLocationCode(code, location));
+}
+
+type StagedOrder = { requisitionNumber: string; locations: OrderStagedLocation[] };
+
+/** Orders in the drop that are already staged, but not at the scanned location, so the drop would split them. */
+export function splitWarningFor(tasks: PickTask[], code: string): { title: string; message: string } | undefined {
+  const orders = new Map<string, StagedOrder>();
+  tasks.forEach((task) => {
+    if (task.requisitionId && !orders.has(task.requisitionId)) {
+      orders.set(task.requisitionId, {
+        requisitionNumber: task.requisitionNumber ?? task.requisitionId,
+        locations: task.orderStagedLocations ?? []
+      });
+    }
+  });
+
+  const stagedOrders = Array.from(orders.values()).filter(({ locations }) => locations.length > 0);
+  const splitOrders = stagedOrders.filter(({ locations }) => !matchesStagedLocation(code, locations));
+  if (splitOrders.length === 0) {
+    return undefined;
+  }
+
+  const knownLocations = stagedOrders.reduce<OrderStagedLocation[]>((all, { locations }) => all.concat(locations), []);
+  const scanned = knownLocations.find(({ location }) => isLocationCode(code, location));
+  const scannedLabel = scanned ? binNumberOf(scanned.location) : code;
+
+  if (splitOrders.length === 1) {
+    const [{ requisitionNumber, locations }] = splitOrders;
+    return {
+      title: 'Order already staged elsewhere',
+      message:
+        `${requisitionNumber} is already staged at ${stagedLocationsLabel(locations)}. You scanned ${scannedLabel}. ` +
+        `Staging here splits the order across ${locations.length + 1} locations.`
+    };
+  }
+
+  const orderList = splitOrders
+    .map(({ requisitionNumber, locations }) => `${requisitionNumber} at ${stagedBinsLabel(locations)}`)
+    .join('; ');
+  return {
+    title: 'Orders already staged elsewhere',
+    message: `These orders are already staged elsewhere: ${orderList}. You scanned ${scannedLabel}. Staging here splits them.`
+  };
 }
 
 export function containerLabelOf(task: PickTask): string {
@@ -105,6 +181,7 @@ export function groupIntoOrderGroups(tasks: PickTask[]): StagingOrderGroup[] {
         hasStockIssue: false,
         comments: task.comments ?? [],
         handlingRequirements: {},
+        orderStagedLocations: task.orderStagedLocations ?? [],
         searchIndex: ''
       });
       productTokens.set(key, new Set<string>());
@@ -193,6 +270,7 @@ export function groupByOrder(tasks: PickTask[]): StagingOrderRollup[] {
         isSplitAcrossContainers: false,
         comments: group.comments,
         handlingRequirements: {},
+        orderStagedLocations: group.orderStagedLocations,
         searchIndex: ''
       });
     }

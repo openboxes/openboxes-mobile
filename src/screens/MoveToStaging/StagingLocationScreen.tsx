@@ -10,11 +10,12 @@ import StagingLocationZoneMismatchModal from '../../components/StagingLocationZo
 import { SearchButton } from '../../components/SearchButton';
 import { useSearchButton } from '../../components/SearchButton/useSearchButton';
 import { EMPTY_STRING } from '../../constants';
+import Location from '../../data/location/Location';
 import { goBack, navigate } from '../../NavigationService';
 import { dropPickTaskAction, getOrderStagingDetailAction, getStagingWorkAction } from '../../redux/actions/picking';
 import { PickTask, PickTaskStatus } from '../../types/picking';
 import Theme from '../../utils/Theme';
-import { countLabel, stagingLocationLabel } from './moveToStagingLib';
+import { countLabel, splitWarningFor, stagingLocationLabel } from './moveToStagingLib';
 import styles from './moveToStagingStyles';
 import { LabelValueRow, ListRow, PanelCard, SectionLabel } from './ui';
 
@@ -43,6 +44,15 @@ type StagedElsewhere = {
   stagedBy?: string;
 };
 
+type ContainerOrderStaged = {
+  key: string;
+  requisitionNumber: string;
+  location: Location;
+  taskCount: number;
+};
+
+type SplitWarning = { locationId: string; title: string; message: string };
+
 export default function StagingLocationScreen() {
   const { params } = useRoute<StagingLocationRouteProp>();
   const {
@@ -61,6 +71,7 @@ export default function StagingLocationScreen() {
   const [stagedElsewhere, setStagedElsewhere] = React.useState<StagedElsewhere[]>([]);
   const [pendingLocationId, setPendingLocationId] = React.useState<string>(EMPTY_STRING);
   const [zoneMismatchMessage, setZoneMismatchMessage] = React.useState<string | undefined>(undefined);
+  const [splitWarning, setSplitWarning] = React.useState<SplitWarning | undefined>(undefined);
   // A ref as well as state: a second scan can arrive before the re-render that disables the scanner
   const dropInFlightRef = React.useRef(false);
   const [isDropping, setIsDropping] = React.useState(false);
@@ -161,7 +172,13 @@ export default function StagingLocationScreen() {
   };
 
   const handleScan = (locationId: string) => {
-    if (!locationId) {
+    if (!locationId || dropInFlightRef.current) {
+      return;
+    }
+
+    const warning = splitWarningFor(moving.tasks ?? [], locationId);
+    if (warning) {
+      setSplitWarning({ locationId, ...warning });
       return;
     }
 
@@ -172,6 +189,19 @@ export default function StagingLocationScreen() {
     setZoneMismatchMessage(undefined);
     drop(pendingLocationId, true);
   };
+
+  const handleSplitStageAnyway = () => {
+    if (!splitWarning) {
+      return;
+    }
+    setSplitWarning(undefined);
+    drop(splitWarning.locationId);
+  };
+
+  const containerOrdersStaged = React.useMemo(
+    () => (scope === 'container' && moving.tasks ? stagedOrdersOf(moving.tasks) : []),
+    [scope, moving.tasks]
+  );
 
   const sourceLabel = containerLabel ?? 'No container';
   const orderLabel = requisitionNumber ?? requisitionId ?? 'Order';
@@ -223,7 +253,7 @@ export default function StagingLocationScreen() {
           style={styles.scannerInput}
           label="Staging Location"
           value={stagingLocationNumber}
-          isEnabled={!isSearchOpen && !zoneMismatchMessage && !isDropping}
+          isEnabled={!isSearchOpen && !zoneMismatchMessage && !splitWarning && !isDropping}
           onChange={setStagingLocationNumber}
           onSubmit={handleScan}
         />
@@ -266,6 +296,43 @@ export default function StagingLocationScreen() {
           )}
         </>
       ) : null}
+
+      {containerOrdersStaged.length > 0 ? (
+        <>
+          <SectionLabel>Already staged for orders in this container</SectionLabel>
+          <PanelCard style={styles.cardTight}>
+            {containerOrdersStaged.map((entryRow) => (
+              <ListRow
+                key={entryRow.key}
+                title={stagingLocationLabel(entryRow.location)}
+                subtitle={`${entryRow.requisitionNumber} · ${countLabel(entryRow.taskCount, 'item')}`}
+                leading={
+                  <MaterialCommunityIcons
+                    name="map-marker-outline"
+                    size={22}
+                    color={Theme.colors.primary}
+                    style={styles.rowLeading}
+                  />
+                }
+                trailingAction="Use"
+                onPress={() => handleScan(entryRow.location.id)}
+              />
+            ))}
+          </PanelCard>
+          <Text style={styles.helperText}>Tap a location to reuse it, or scan a different one.</Text>
+        </>
+      ) : null}
+
+      <StagingLocationZoneMismatchModal
+        visible={!!splitWarning}
+        title={splitWarning?.title}
+        message={splitWarning?.message}
+        onScanAnother={() => {
+          setSplitWarning(undefined);
+          setStagingLocationNumber(EMPTY_STRING);
+        }}
+        onStageAnyway={handleSplitStageAnyway}
+      />
 
       <StagingLocationZoneMismatchModal
         visible={!!zoneMismatchMessage}
@@ -357,6 +424,21 @@ function renderMovingItems(moving: MovingItems, grouped: boolean, expanded: bool
     return [];
   }
   return [<MovingItemsBlock key="items" tasks={moving.tasks} grouped={grouped} />];
+}
+
+function stagedOrdersOf(tasks: PickTask[]): ContainerOrderStaged[] {
+  return groupByOrder(tasks).reduce<ContainerOrderStaged[]>((rows, group) => {
+    const [task] = group.tasks;
+    (task.orderStagedLocations ?? []).forEach(({ location, taskCount }) => {
+      rows.push({
+        key: `${group.key}::${location.id}`,
+        requisitionNumber: task.requisitionNumber ?? group.key,
+        location,
+        taskCount
+      });
+    });
+    return rows;
+  }, []);
 }
 
 function summariseStagedLocations(tasks: PickTask[]): StagedElsewhere[] {

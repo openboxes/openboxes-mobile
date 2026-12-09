@@ -22,7 +22,8 @@ import {
   groupByContainer,
   groupByOrder,
   linesPickedLabel,
-  NO_CONTAINER_KEY
+  NO_CONTAINER_KEY,
+  stagedPillLabel
 } from './moveToStagingLib';
 import Theme from '../../utils/Theme';
 import styles from './moveToStagingStyles';
@@ -311,6 +312,9 @@ export default function MoveToStagingListScreen() {
         <>
           {linesPill(group.pickedCumulativeCount, group.orderTotalLineCount)}
           <StatusPill label={`${group.pickedLineCount} to stage`} tone="info" />
+          {group.orderStagedLocations.length > 0 ? (
+            <StatusPill label={stagedPillLabel(group.orderStagedLocations)} tone="outline" icon="map-marker-outline" />
+          ) : null}
           {group.hasStockIssue ? <StatusPill label="Stock missing" tone="warning" icon="alert" /> : null}
           <CommentsPill comments={group.comments} requisitionNumber={group.requisitionNumber} />
           <HandlingBadges
@@ -385,6 +389,9 @@ export default function MoveToStagingListScreen() {
               </TouchableOpacity>
             )
           )}
+          {item.orderStagedLocations.length > 0 ? (
+            <StatusPill label={stagedPillLabel(item.orderStagedLocations)} tone="outline" icon="map-marker-outline" />
+          ) : null}
           {item.openLineCount > 0 ? (
             <StatusPill label={`${countLabel(item.openLineCount, 'line')} still to pick`} tone="warning" />
           ) : null}

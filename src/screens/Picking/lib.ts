@@ -1,6 +1,8 @@
 import { Alert } from 'react-native';
+import { ProductDetailsItem } from '../../components/ProductDetails';
 import { navigate, resetToRoutes } from '../../NavigationService';
 import { PickTask } from '../../types/picking';
+import { stagedBinsLabel } from '../MoveToStaging/moveToStagingLib';
 
 type PickingFlowNavigation = {
   currentTaskIndex: number;
@@ -10,6 +12,14 @@ type PickingFlowNavigation = {
   homeRoute: string;
   omitStagingLocationStep?: boolean;
 };
+
+export function orderStagedItems(task: PickTask): ProductDetailsItem[] {
+  const locations = task.orderStagedLocations ?? [];
+  if (locations.length === 0) {
+    return [];
+  }
+  return [{ icon: 'map-marker-check-outline', label: 'Order Staged At', value: stagedBinsLabel(locations) }];
+}
 
 function returnHome(homeRoute: string) {
   resetToRoutes([{ name: 'Drawer', params: { screen: 'Dashboard' } }, { name: homeRoute }]);
