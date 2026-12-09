@@ -13,7 +13,7 @@ describe('product lookup api', () => {
 
   it('sends the scanned code as an encoded query parameter, so a part number with a slash is safe', () => {
     lookupProductsByCode('370V/GRO 47122');
-    expect(apiClient.get).toHaveBeenCalledWith('/mobile/products/lookup?code=370V%2FGRO%2047122');
+    expect(apiClient.get).toHaveBeenCalledWith('/mobile/products/lookup?searchTerm=370V%2FGRO%2047122');
   });
 });
 
