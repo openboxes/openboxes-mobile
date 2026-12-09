@@ -16,32 +16,34 @@ export function useProductLookup() {
   const dispatch = useDispatch();
   const [isLookingUp, setIsLookingUp] = useState(false);
   const requestId = useRef(0);
-  const pendingId = useRef<number | null>(null);
+  const pendingCode = useRef<string | null>(null);
 
   const cancel = useCallback(() => {
     requestId.current += 1;
-    pendingId.current = null;
+    pendingCode.current = null;
     setIsLookingUp(false);
   }, []);
 
   useFocusEffect(useCallback(() => cancel, [cancel]));
 
-  // Scans arriving while a lookup is in flight are ignored, so one scan can't be handled twice.
+  // The latest scan wins: a different code submitted while a lookup is in flight replaces it, and the
+  // replaced lookup's result is dropped. Repeating the code already in flight (a double fire) is ignored.
   const lookup = useCallback(
     (code: string, onResult: (result: ProductLookupResult) => void) => {
-      if (pendingId.current !== null) {
+      const trimmed = code.trim();
+      if (trimmed === pendingCode.current) {
         return;
       }
       requestId.current += 1;
       const id = requestId.current;
-      pendingId.current = id;
+      pendingCode.current = trimmed;
       setIsLookingUp(true);
       dispatch(
-        lookupProductsByCodeAction(code.trim(), (response: any) => {
+        lookupProductsByCodeAction(trimmed, (response: any) => {
           if (id !== requestId.current) {
             return;
           }
-          pendingId.current = null;
+          pendingCode.current = null;
           setIsLookingUp(false);
           if (!response || response.error) {
             onResult({

@@ -67,10 +67,44 @@ describe('useProductLookup', () => {
     expect(onResult).toHaveBeenCalledWith({ error: 'Could not verify the scanned product: Network Error' });
   });
 
-  it('ignores a scan while a lookup is pending', () => {
+  it('lets a different code replace a pending lookup and drops the replaced result', () => {
+    const { hook } = setup();
+    const partial = jest.fn();
+    const complete = jest.fn();
+
+    act(() => hook.current.lookup('370V/GRO', partial));
+    act(() => hook.current.lookup('370V/GRO 777', complete));
+    expect(mockDispatch).toHaveBeenCalledTimes(2);
+    expect(mockDispatch.mock.calls[1][0].payload.code).toBe('370V/GRO 777');
+
+    act(() => callbackOf(0)({ data: [] }));
+    expect(partial).not.toHaveBeenCalled();
+    expect(hook.current.isLookingUp).toBe(true);
+
+    act(() => callbackOf(1)({ data: [{ id: 'p777' }] }));
+    expect(complete).toHaveBeenCalledWith({ productIds: ['p777'] });
+    expect(hook.current.isLookingUp).toBe(false);
+  });
+
+  it('drops the replaced result even when it arrives after the newer one', () => {
+    const { hook } = setup();
+    const first = jest.fn();
+    const second = jest.fn();
+
+    act(() => hook.current.lookup('A', first));
+    act(() => hook.current.lookup('B', second));
+    act(() => callbackOf(1)({ data: [{ id: 'pB' }] }));
+    act(() => callbackOf(0)({ data: [{ id: 'pA' }] }));
+
+    expect(second).toHaveBeenCalledWith({ productIds: ['pB'] });
+    expect(first).not.toHaveBeenCalled();
+    expect(hook.current.isLookingUp).toBe(false);
+  });
+
+  it('ignores a repeat of the code already being looked up', () => {
     const { hook } = setup();
     act(() => hook.current.lookup('A', jest.fn()));
-    act(() => hook.current.lookup('B', jest.fn()));
+    act(() => hook.current.lookup(' A ', jest.fn()));
     expect(mockDispatch).toHaveBeenCalledTimes(1);
   });
 
