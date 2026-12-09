@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { lookupProductsByCodeAction } from '../redux/actions/products';
@@ -9,33 +10,38 @@ export type ProductLookupResult =
 
 // Resolves a scanned code to the ids of the products it identifies. The backend decides which codes
 // (product code, UPC, full part number, ...) identify a product, so screens compare product ids only.
+// A lookup still pending when the screen loses focus (or unmounts) is abandoned: its result is dropped,
+// so a late response can't act on a screen the user has already left.
 export function useProductLookup() {
   const dispatch = useDispatch();
   const [isLookingUp, setIsLookingUp] = useState(false);
-  const pending = useRef(false);
-  const mounted = useRef(true);
+  const requestId = useRef(0);
+  const pendingId = useRef<number | null>(null);
 
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    []
-  );
+  const cancel = useCallback(() => {
+    requestId.current += 1;
+    pendingId.current = null;
+    setIsLookingUp(false);
+  }, []);
+
+  useFocusEffect(useCallback(() => cancel, [cancel]));
 
   // Scans arriving while a lookup is in flight are ignored, so one scan can't be handled twice.
   const lookup = useCallback(
     (code: string, onResult: (result: ProductLookupResult) => void) => {
-      if (pending.current) {
+      if (pendingId.current !== null) {
         return;
       }
-      pending.current = true;
+      requestId.current += 1;
+      const id = requestId.current;
+      pendingId.current = id;
       setIsLookingUp(true);
       dispatch(
         lookupProductsByCodeAction(code.trim(), (response: any) => {
-          pending.current = false;
-          if (!mounted.current) {
+          if (id !== requestId.current) {
             return;
           }
+          pendingId.current = null;
           setIsLookingUp(false);
           if (!response || response.error) {
             onResult({
@@ -51,5 +57,5 @@ export function useProductLookup() {
     [dispatch]
   );
 
-  return { lookup, isLookingUp };
+  return { lookup, isLookingUp, cancel };
 }
