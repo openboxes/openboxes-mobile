@@ -10,7 +10,6 @@ import StagingLocationZoneMismatchModal from '../../components/StagingLocationZo
 import { SearchButton } from '../../components/SearchButton';
 import { useSearchButton } from '../../components/SearchButton/useSearchButton';
 import { EMPTY_STRING } from '../../constants';
-import Location from '../../data/location/Location';
 import { goBack, navigate } from '../../NavigationService';
 import { dropPickTaskAction, getOrderStagingDetailAction, getStagingWorkAction } from '../../redux/actions/picking';
 import { PickTask, PickTaskStatus } from '../../types/picking';
@@ -42,13 +41,7 @@ type StagedElsewhere = {
   locationName: string;
   itemCount: number;
   stagedBy?: string;
-};
-
-type ContainerOrderStaged = {
-  key: string;
-  requisitionNumber: string;
-  location: Location;
-  taskCount: number;
+  requisitionNumber?: string;
 };
 
 type SplitWarning = { locationId: string; title: string; message: string };
@@ -198,10 +191,11 @@ export default function StagingLocationScreen() {
     drop(splitWarning.locationId);
   };
 
-  const containerOrdersStaged = React.useMemo(
-    () => (scope === 'container' && moving.tasks ? stagedOrdersOf(moving.tasks) : []),
+  const containerStagedElsewhere = React.useMemo(
+    () => (scope === 'container' && moving.tasks ? stagedElsewhereByOrder(moving.tasks) : []),
     [scope, moving.tasks]
   );
+  const stagedRows = requisitionId ? stagedElsewhere : containerStagedElsewhere;
 
   const sourceLabel = containerLabel ?? 'No container';
   const orderLabel = requisitionNumber ?? requisitionId ?? 'Order';
@@ -260,24 +254,30 @@ export default function StagingLocationScreen() {
         <SearchButton searchType="location" {...searchButtonProps} />
       </View>
 
-      {requisitionId ? (
+      {requisitionId || stagedRows.length > 0 ? (
         <>
-          <SectionLabel>Already staged for this order</SectionLabel>
+          <SectionLabel>
+            {requisitionId ? 'Already staged for this order' : 'Already staged for orders in this container'}
+          </SectionLabel>
 
-          {stagedElsewhere.length === 0 ? (
+          {stagedRows.length === 0 ? (
             <Text style={styles.sectionEmptyText}>
               Nothing yet — these are the first items of this order to be staged.
             </Text>
           ) : (
             <>
               <PanelCard style={styles.cardTight}>
-                {stagedElsewhere.map((entryRow) => (
+                {stagedRows.map((entryRow) => (
                   <ListRow
-                    key={entryRow.locationId}
+                    key={`${entryRow.requisitionNumber ?? ''}::${entryRow.locationId}`}
                     title={entryRow.locationName}
-                    subtitle={`${countLabel(entryRow.itemCount, 'item')}${
-                      entryRow.stagedBy ? ` · staged by ${entryRow.stagedBy}` : ''
-                    }`}
+                    subtitle={[
+                      entryRow.requisitionNumber,
+                      countLabel(entryRow.itemCount, 'item'),
+                      entryRow.stagedBy ? `staged by ${entryRow.stagedBy}` : undefined
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     leading={
                       <MaterialCommunityIcons
                         name="map-marker-outline"
@@ -294,32 +294,6 @@ export default function StagingLocationScreen() {
               <Text style={styles.helperText}>Tap a location to reuse it, or scan a different one.</Text>
             </>
           )}
-        </>
-      ) : null}
-
-      {containerOrdersStaged.length > 0 ? (
-        <>
-          <SectionLabel>Already staged for orders in this container</SectionLabel>
-          <PanelCard style={styles.cardTight}>
-            {containerOrdersStaged.map((entryRow) => (
-              <ListRow
-                key={entryRow.key}
-                title={stagingLocationLabel(entryRow.location)}
-                subtitle={`${entryRow.requisitionNumber} · ${countLabel(entryRow.taskCount, 'item')}`}
-                leading={
-                  <MaterialCommunityIcons
-                    name="map-marker-outline"
-                    size={22}
-                    color={Theme.colors.primary}
-                    style={styles.rowLeading}
-                  />
-                }
-                trailingAction="Use"
-                onPress={() => handleScan(entryRow.location.id)}
-              />
-            ))}
-          </PanelCard>
-          <Text style={styles.helperText}>Tap a location to reuse it, or scan a different one.</Text>
         </>
       ) : null}
 
@@ -426,15 +400,15 @@ function renderMovingItems(moving: MovingItems, grouped: boolean, expanded: bool
   return [<MovingItemsBlock key="items" tasks={moving.tasks} grouped={grouped} />];
 }
 
-function stagedOrdersOf(tasks: PickTask[]): ContainerOrderStaged[] {
-  return groupByOrder(tasks).reduce<ContainerOrderStaged[]>((rows, group) => {
+function stagedElsewhereByOrder(tasks: PickTask[]): StagedElsewhere[] {
+  return groupByOrder(tasks).reduce<StagedElsewhere[]>((rows, group) => {
     const [task] = group.tasks;
     (task.orderStagedLocations ?? []).forEach(({ location, taskCount }) => {
       rows.push({
-        key: `${group.key}::${location.id}`,
-        requisitionNumber: task.requisitionNumber ?? group.key,
-        location,
-        taskCount
+        locationId: location.id,
+        locationName: stagingLocationLabel(location),
+        itemCount: taskCount,
+        requisitionNumber: task.requisitionNumber ?? group.key
       });
     });
     return rows;

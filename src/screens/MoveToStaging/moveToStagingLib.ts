@@ -1,9 +1,9 @@
 import Location from '../../data/location/Location';
 import {
   DeliveryTypeCode,
-  OrderStagedLocation,
   PickTask,
   StagingContainerGroup,
+  StagingLocationTaskCount,
   StagingOrderGroup,
   StagingOrderRollup
 } from '../../types/picking';
@@ -50,39 +50,28 @@ export function stagingLocationLabel(location: Location): string {
   return `${location.name} (${location.locationNumber})`;
 }
 
-export function binNumberOf(location: Location): string {
+function locationNumberOrNameOf(location: Location): string {
   return location.locationNumber || location.name;
 }
 
-export function stagedLocationsLabel(locations: OrderStagedLocation[]): string {
-  if (locations.length === 1) {
-    return stagingLocationLabel(locations[0].location);
-  }
-  return locations.map(({ location }) => binNumberOf(location)).join(' · ');
+export function locationNumbersOrNamesOf(stagingLocations: StagingLocationTaskCount[]): string {
+  return stagingLocations.map(({ location }) => locationNumberOrNameOf(location)).join(', ');
 }
 
-export function stagedTaskCountOf(locations: OrderStagedLocation[]): number {
-  return locations.reduce((total, { taskCount }) => total + taskCount, 0);
+export function stagedTaskCountOf(stagingLocations: StagingLocationTaskCount[]): number {
+  return stagingLocations.reduce((total, { taskCount }) => total + taskCount, 0);
 }
 
-export function stagedBinsLabel(locations: OrderStagedLocation[]): string {
-  return locations.map(({ location }) => binNumberOf(location)).join(', ');
-}
-
-export function stagedPillLabel(locations: OrderStagedLocation[]): string {
-  return `Staged at ${stagedBinsLabel(locations)} · ${stagedTaskCountOf(locations)}`;
-}
-
-// A scan or a search gives the bin number, the "Use" shortcut gives the id
+// A scan or a search gives the location number, the "Use" shortcut gives the id
 function isLocationCode(code: string, location: Location): boolean {
   return code === location.id || code.toLowerCase() === location.locationNumber?.toLowerCase();
 }
 
-export function matchesStagedLocation(code: string, locations: OrderStagedLocation[]): boolean {
-  return locations.some(({ location }) => isLocationCode(code, location));
+export function matchesStagedLocation(code: string, stagingLocations: StagingLocationTaskCount[]): boolean {
+  return stagingLocations.some(({ location }) => isLocationCode(code, location));
 }
 
-type StagedOrder = { requisitionNumber: string; locations: OrderStagedLocation[] };
+type StagedOrder = { requisitionNumber: string; locations: StagingLocationTaskCount[] };
 
 /** Orders in the drop that are already staged, but not at the scanned location, so the drop would split them. */
 export function splitWarningFor(tasks: PickTask[], code: string): { title: string; message: string } | undefined {
@@ -102,22 +91,26 @@ export function splitWarningFor(tasks: PickTask[], code: string): { title: strin
     return undefined;
   }
 
-  const knownLocations = stagedOrders.reduce<OrderStagedLocation[]>((all, { locations }) => all.concat(locations), []);
+  const knownLocations = stagedOrders.reduce<StagingLocationTaskCount[]>(
+    (all, { locations }) => all.concat(locations),
+    []
+  );
   const scanned = knownLocations.find(({ location }) => isLocationCode(code, location));
-  const scannedLabel = scanned ? binNumberOf(scanned.location) : code;
+  const scannedLabel = scanned ? locationNumberOrNameOf(scanned.location) : code;
 
   if (splitOrders.length === 1) {
     const [{ requisitionNumber, locations }] = splitOrders;
+    const stagedAt = locationNumbersOrNamesOf(locations);
     return {
       title: 'Order already staged elsewhere',
       message:
-        `${requisitionNumber} is already staged at ${stagedLocationsLabel(locations)}. You scanned ${scannedLabel}. ` +
+        `${requisitionNumber} is already staged at ${stagedAt}. You scanned ${scannedLabel}. ` +
         `Staging here splits the order across ${locations.length + 1} locations.`
     };
   }
 
   const orderList = splitOrders
-    .map(({ requisitionNumber, locations }) => `${requisitionNumber} at ${stagedBinsLabel(locations)}`)
+    .map(({ requisitionNumber, locations }) => `${requisitionNumber} at ${locationNumbersOrNamesOf(locations)}`)
     .join('; ');
   return {
     title: 'Orders already staged elsewhere',

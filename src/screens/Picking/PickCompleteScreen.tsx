@@ -5,7 +5,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { resetToRoutes } from '../../NavigationService';
 import Theme from '../../utils/Theme';
 import { PickSession } from '../MoveToStaging/MoveToStagingListScreen';
-import { containerLabelOf, countLabel, stagedLocationsLabel } from '../MoveToStaging/moveToStagingLib';
+import { containerLabelOf, countLabel, locationNumbersOrNamesOf } from '../MoveToStaging/moveToStagingLib';
 import styles from '../MoveToStaging/moveToStagingStyles';
 import { ActionButton, ListRow, PanelCard, StatusPill } from '../MoveToStaging/ui';
 import { usePickingContext } from './PickingContext';
@@ -77,11 +77,8 @@ export default function PickCompleteScreen() {
       {stagedOrders.map(({ orderNumber, locations }) => (
         <View key={orderNumber} style={[styles.noteBox, styles.noteBoxInfo]}>
           <Text style={[styles.noteText, styles.noteTextInfo]}>
-            <Text style={styles.noteTextStrong}>{orderNumber}</Text>
-            {locations.length === 1
-              ? ' is already partly staged at '
-              : ` is already staged in ${locations.length} places: `}
-            <Text style={styles.noteTextStrong}>{stagedLocationsLabel(locations)}</Text>
+            <Text style={styles.noteTextStrong}>{orderNumber}</Text> is already partially staged at{' '}
+            <Text style={styles.noteTextStrong}>{locationNumbersOrNamesOf(locations)}</Text>
             {locations.length === 1 ? '. Stage these items there to keep the order together.' : '.'}
           </Text>
         </View>

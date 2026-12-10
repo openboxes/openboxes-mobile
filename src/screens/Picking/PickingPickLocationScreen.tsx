@@ -16,7 +16,7 @@ import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
 import { HandlingInstructions } from './HandlingInstructions';
 import { OrderCommentsItem } from './OrderComments';
-import { orderStagedItems } from './lib';
+import { orderStagedAtItems } from './lib';
 import { usePickingContext } from './PickingContext';
 import { ReallocateModal } from './ReallocateModal';
 import styles from './styles';
@@ -126,7 +126,7 @@ export default function PickingPickLocationScreen() {
                 value: `${currentTask.quantityPicked || 0} / ${currentTask.quantityRequired}`
               },
               { icon: 'pin', label: 'Pick Location', value: currentTask.location?.name || HYPHEN },
-              ...orderStagedItems(currentTask)
+              ...orderStagedAtItems(currentTask)
             ]}
           />
         </ProductDetails.Root>

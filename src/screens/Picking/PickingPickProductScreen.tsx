@@ -14,7 +14,7 @@ import { isProductBarcodeValid, parseFromISODateToLocaleString } from '../../uti
 import { CustomerDetails } from './CustomerDetails';
 import { HandlingInstructions } from './HandlingInstructions';
 import { OrderCommentsItem } from './OrderComments';
-import { orderStagedItems } from './lib';
+import { orderStagedAtItems } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
 
@@ -91,7 +91,7 @@ export default function PickingPickProductScreen() {
                 value: `${currentTask.quantityPicked || 0} / ${currentTask.quantityRequired}`
               },
               { icon: 'pin', label: 'Pick Location', value: currentTask.location?.name || 'Default' },
-              ...orderStagedItems(currentTask)
+              ...orderStagedAtItems(currentTask)
             ]}
           />
         </ProductDetails.Root>

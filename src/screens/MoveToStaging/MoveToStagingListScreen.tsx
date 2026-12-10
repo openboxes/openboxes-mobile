@@ -13,7 +13,13 @@ import EmptyView from '../../components/EmptyView';
 import ListLoadingSkeleton from '../../components/ListLoadingSkeleton';
 import { navigate, resetToRoutes } from '../../NavigationService';
 import { getStagingWorkAction } from '../../redux/actions/picking';
-import { PickTask, StagingContainerGroup, StagingOrderGroup, StagingOrderRollup } from '../../types/picking';
+import {
+  PickTask,
+  StagingContainerGroup,
+  StagingLocationTaskCount,
+  StagingOrderGroup,
+  StagingOrderRollup
+} from '../../types/picking';
 import {
   countLabel,
   deliveryTypeLabelOf,
@@ -22,8 +28,9 @@ import {
   groupByContainer,
   groupByOrder,
   linesPickedLabel,
+  locationNumbersOrNamesOf,
   NO_CONTAINER_KEY,
-  stagedPillLabel
+  stagedTaskCountOf
 } from './moveToStagingLib';
 import Theme from '../../utils/Theme';
 import styles from './moveToStagingStyles';
@@ -38,6 +45,10 @@ function summaryLine(grouping: GroupingMode, containers: StagingContainerGroup[]
   }
   const items = orders.reduce((total, rollup) => total + rollup.pickedLineCount, 0);
   return `${countLabel(orders.length, 'order')} · ${countLabel(items, 'item')}`;
+}
+
+function stagedPillLabel(stagingLocations: StagingLocationTaskCount[]) {
+  return `Staged at ${locationNumbersOrNamesOf(stagingLocations)} · ${stagedTaskCountOf(stagingLocations)}`;
 }
 
 // Counts of zero would claim there is no work when the list simply failed to load

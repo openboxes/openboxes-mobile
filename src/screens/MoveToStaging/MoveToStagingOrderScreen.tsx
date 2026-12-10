@@ -14,7 +14,7 @@ import { mergeRequirements } from '../Picking/discretePickingLib';
 import {
   countLabel,
   deliveryTypeLabelOf,
-  stagedLocationsLabel,
+  locationNumbersOrNamesOf,
   stagedTaskCountOf,
   stagingLocationLabel
 } from './moveToStagingLib';
@@ -306,7 +306,7 @@ export default function MoveToStagingOrderScreen() {
         {orderStagedLocations.length > 0 ? (
           <Text style={styles.headerStaged}>
             {countLabel(orderStagedCount, 'line')} of this order {orderStagedCount === 1 ? 'is' : 'are'} already staged
-            at {stagedLocationsLabel(orderStagedLocations)}.
+            at {locationNumbersOrNamesOf(orderStagedLocations)}.
           </Text>
         ) : null}
         <View style={styles.pillRow}>
