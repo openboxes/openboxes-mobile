@@ -13,7 +13,13 @@ import EmptyView from '../../components/EmptyView';
 import ListLoadingSkeleton from '../../components/ListLoadingSkeleton';
 import { navigate, resetToRoutes } from '../../NavigationService';
 import { getStagingWorkAction } from '../../redux/actions/picking';
-import { PickTask, StagingContainerGroup, StagingOrderGroup, StagingOrderRollup } from '../../types/picking';
+import {
+  PickTask,
+  StagingContainerGroup,
+  StagingLocationTaskCount,
+  StagingOrderGroup,
+  StagingOrderRollup
+} from '../../types/picking';
 import {
   countLabel,
   deliveryTypeLabelOf,
@@ -22,7 +28,9 @@ import {
   groupByContainer,
   groupByOrder,
   linesPickedLabel,
-  NO_CONTAINER_KEY
+  locationNumbersOrNamesOf,
+  NO_CONTAINER_KEY,
+  stagedTaskCountOf
 } from './moveToStagingLib';
 import Theme from '../../utils/Theme';
 import styles from './moveToStagingStyles';
@@ -37,6 +45,10 @@ function summaryLine(grouping: GroupingMode, containers: StagingContainerGroup[]
   }
   const items = orders.reduce((total, rollup) => total + rollup.pickedLineCount, 0);
   return `${countLabel(orders.length, 'order')} · ${countLabel(items, 'item')}`;
+}
+
+function stagedPillLabel(stagingLocations: StagingLocationTaskCount[]) {
+  return `Staged at ${locationNumbersOrNamesOf(stagingLocations)} · ${stagedTaskCountOf(stagingLocations)}`;
 }
 
 // Counts of zero would claim there is no work when the list simply failed to load
@@ -311,6 +323,9 @@ export default function MoveToStagingListScreen() {
         <>
           {linesPill(group.pickedCumulativeCount, group.orderTotalLineCount)}
           <StatusPill label={`${group.pickedLineCount} to stage`} tone="info" />
+          {group.orderStagedLocations.length > 0 ? (
+            <StatusPill label={stagedPillLabel(group.orderStagedLocations)} tone="outline" icon="map-marker-outline" />
+          ) : null}
           {group.hasStockIssue ? <StatusPill label="Stock missing" tone="warning" icon="alert" /> : null}
           <CommentsPill comments={group.comments} requisitionNumber={group.requisitionNumber} />
           <HandlingBadges
@@ -385,6 +400,9 @@ export default function MoveToStagingListScreen() {
               </TouchableOpacity>
             )
           )}
+          {item.orderStagedLocations.length > 0 ? (
+            <StatusPill label={stagedPillLabel(item.orderStagedLocations)} tone="outline" icon="map-marker-outline" />
+          ) : null}
           {item.openLineCount > 0 ? (
             <StatusPill label={`${countLabel(item.openLineCount, 'line')} still to pick`} tone="warning" />
           ) : null}

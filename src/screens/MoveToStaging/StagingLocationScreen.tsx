@@ -14,7 +14,7 @@ import { goBack, navigate } from '../../NavigationService';
 import { dropPickTaskAction, getOrderStagingDetailAction, getStagingWorkAction } from '../../redux/actions/picking';
 import { PickTask, PickTaskStatus } from '../../types/picking';
 import Theme from '../../utils/Theme';
-import { countLabel, stagingLocationLabel } from './moveToStagingLib';
+import { countLabel, splitWarningFor, stagingLocationLabel } from './moveToStagingLib';
 import styles from './moveToStagingStyles';
 import { LabelValueRow, ListRow, PanelCard, SectionLabel } from './ui';
 
@@ -41,7 +41,10 @@ type StagedElsewhere = {
   locationName: string;
   itemCount: number;
   stagedBy?: string;
+  requisitionNumber?: string;
 };
+
+type SplitWarning = { locationId: string; title: string; message: string };
 
 export default function StagingLocationScreen() {
   const { params } = useRoute<StagingLocationRouteProp>();
@@ -61,6 +64,7 @@ export default function StagingLocationScreen() {
   const [stagedElsewhere, setStagedElsewhere] = React.useState<StagedElsewhere[]>([]);
   const [pendingLocationId, setPendingLocationId] = React.useState<string>(EMPTY_STRING);
   const [zoneMismatchMessage, setZoneMismatchMessage] = React.useState<string | undefined>(undefined);
+  const [splitWarning, setSplitWarning] = React.useState<SplitWarning | undefined>(undefined);
   // A ref as well as state: a second scan can arrive before the re-render that disables the scanner
   const dropInFlightRef = React.useRef(false);
   const [isDropping, setIsDropping] = React.useState(false);
@@ -161,7 +165,13 @@ export default function StagingLocationScreen() {
   };
 
   const handleScan = (locationId: string) => {
-    if (!locationId) {
+    if (!locationId || dropInFlightRef.current) {
+      return;
+    }
+
+    const warning = splitWarningFor(moving.tasks ?? [], locationId);
+    if (warning) {
+      setSplitWarning({ locationId, ...warning });
       return;
     }
 
@@ -172,6 +182,20 @@ export default function StagingLocationScreen() {
     setZoneMismatchMessage(undefined);
     drop(pendingLocationId, true);
   };
+
+  const handleSplitStageAnyway = () => {
+    if (!splitWarning) {
+      return;
+    }
+    setSplitWarning(undefined);
+    drop(splitWarning.locationId);
+  };
+
+  const containerStagedElsewhere = React.useMemo(
+    () => (scope === 'container' && moving.tasks ? stagedElsewhereByOrder(moving.tasks) : []),
+    [scope, moving.tasks]
+  );
+  const stagedRows = requisitionId ? stagedElsewhere : containerStagedElsewhere;
 
   const sourceLabel = containerLabel ?? 'No container';
   const orderLabel = requisitionNumber ?? requisitionId ?? 'Order';
@@ -223,31 +247,37 @@ export default function StagingLocationScreen() {
           style={styles.scannerInput}
           label="Staging Location"
           value={stagingLocationNumber}
-          isEnabled={!isSearchOpen && !zoneMismatchMessage && !isDropping}
+          isEnabled={!isSearchOpen && !zoneMismatchMessage && !splitWarning && !isDropping}
           onChange={setStagingLocationNumber}
           onSubmit={handleScan}
         />
         <SearchButton searchType="location" {...searchButtonProps} />
       </View>
 
-      {requisitionId ? (
+      {requisitionId || stagedRows.length > 0 ? (
         <>
-          <SectionLabel>Already staged for this order</SectionLabel>
+          <SectionLabel>
+            {requisitionId ? 'Already staged for this order' : 'Already staged for orders in this container'}
+          </SectionLabel>
 
-          {stagedElsewhere.length === 0 ? (
+          {stagedRows.length === 0 ? (
             <Text style={styles.sectionEmptyText}>
               Nothing yet — these are the first items of this order to be staged.
             </Text>
           ) : (
             <>
               <PanelCard style={styles.cardTight}>
-                {stagedElsewhere.map((entryRow) => (
+                {stagedRows.map((entryRow) => (
                   <ListRow
-                    key={entryRow.locationId}
+                    key={`${entryRow.requisitionNumber ?? ''}::${entryRow.locationId}`}
                     title={entryRow.locationName}
-                    subtitle={`${countLabel(entryRow.itemCount, 'item')}${
-                      entryRow.stagedBy ? ` · staged by ${entryRow.stagedBy}` : ''
-                    }`}
+                    subtitle={[
+                      entryRow.requisitionNumber,
+                      countLabel(entryRow.itemCount, 'item'),
+                      entryRow.stagedBy ? `staged by ${entryRow.stagedBy}` : undefined
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     leading={
                       <MaterialCommunityIcons
                         name="map-marker-outline"
@@ -266,6 +296,17 @@ export default function StagingLocationScreen() {
           )}
         </>
       ) : null}
+
+      <StagingLocationZoneMismatchModal
+        visible={!!splitWarning}
+        title={splitWarning?.title}
+        message={splitWarning?.message}
+        onScanAnother={() => {
+          setSplitWarning(undefined);
+          setStagingLocationNumber(EMPTY_STRING);
+        }}
+        onStageAnyway={handleSplitStageAnyway}
+      />
 
       <StagingLocationZoneMismatchModal
         visible={!!zoneMismatchMessage}
@@ -357,6 +398,21 @@ function renderMovingItems(moving: MovingItems, grouped: boolean, expanded: bool
     return [];
   }
   return [<MovingItemsBlock key="items" tasks={moving.tasks} grouped={grouped} />];
+}
+
+function stagedElsewhereByOrder(tasks: PickTask[]): StagedElsewhere[] {
+  return groupByOrder(tasks).reduce<StagedElsewhere[]>((rows, group) => {
+    const [task] = group.tasks;
+    (task.orderStagedLocations ?? []).forEach(({ location, taskCount }) => {
+      rows.push({
+        locationId: location.id,
+        locationName: stagingLocationLabel(location),
+        itemCount: taskCount,
+        requisitionNumber: task.requisitionNumber ?? group.key
+      });
+    });
+    return rows;
+  }, []);
 }
 
 function summariseStagedLocations(tasks: PickTask[]): StagedElsewhere[] {
