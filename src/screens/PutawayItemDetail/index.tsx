@@ -28,7 +28,7 @@ const PutawayItemDetail = () => {
   const locationScan = useScanField();
   const isProcessing = useRef(false);
   const { productSummaryConfig } = useSelector((state: RootState) => state.settingsReducer);
-  const { putAway, putAwayItem, candidateQuantity }: any = route.params;
+  const { putAway, putAwayItem, candidateQuantity, candidateKey }: any = route.params;
 
   useEffect(() => {
     setState({
@@ -83,7 +83,12 @@ const PutawayItemDetail = () => {
       } else {
         const putAwayQuantity = Number(state.putAwayItem?.quantity ?? 0);
         const remainingQuantity = Math.max(Number(candidateQuantity ?? putAwayQuantity) - putAwayQuantity, 0);
-        dispatch(setPutawayCandidateRemainingQuantity(putawayCandidateKey(state.putAwayItem), remainingQuantity));
+        dispatch(
+          setPutawayCandidateRemainingQuantity(
+            candidateKey ?? putawayCandidateKey(state.putAwayItem),
+            remainingQuantity
+          )
+        );
 
         locationScan.pass();
         navigation.navigate('PutawayCandidates');
