@@ -1,5 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { AnyAction } from 'redux';
 
@@ -19,11 +19,12 @@ export interface ScanLookupOptions<T> {
 // Looks up a scanned code (a product, a bin location, ...) on the server, for screens that validate scans.
 // The latest scan wins: a different code submitted while a lookup is in flight replaces it, and the replaced
 // lookup's result is dropped. Repeating the code already in flight (a double fire) is ignored.
+// Scans are not blocked while a lookup is in flight: the scan field can auto-submit a partial code
+// (slow scanner, typing), and the complete code that follows must still be handled.
 // A lookup still pending when the screen loses focus (or unmounts) is abandoned: its result is dropped,
 // so a late response can't act on a screen the user has already left.
 export function useScanLookup<T>(options: ScanLookupOptions<T>) {
   const dispatch = useDispatch();
-  const [isLookingUp, setIsLookingUp] = useState(false);
   const requestId = useRef(0);
   const pendingCode = useRef<string | null>(null);
   // The latest options, so callers can pass an inline object without changing lookup's identity
@@ -33,7 +34,6 @@ export function useScanLookup<T>(options: ScanLookupOptions<T>) {
   const cancel = useCallback(() => {
     requestId.current += 1;
     pendingCode.current = null;
-    setIsLookingUp(false);
   }, []);
 
   useFocusEffect(useCallback(() => cancel, [cancel]));
@@ -47,7 +47,6 @@ export function useScanLookup<T>(options: ScanLookupOptions<T>) {
       requestId.current += 1;
       const id = requestId.current;
       pendingCode.current = trimmed;
-      setIsLookingUp(true);
       const { createAction, mapResponse, errorMessage } = optionsRef.current;
       dispatch(
         createAction(trimmed, (response: any) => {
@@ -55,7 +54,6 @@ export function useScanLookup<T>(options: ScanLookupOptions<T>) {
             return;
           }
           pendingCode.current = null;
-          setIsLookingUp(false);
           if (!response || response.error) {
             onResult({ error: `${errorMessage}: ${response?.errorMessage || 'Something went wrong.'}` });
             return;
@@ -67,5 +65,5 @@ export function useScanLookup<T>(options: ScanLookupOptions<T>) {
     [dispatch]
   );
 
-  return { lookup, isLookingUp, cancel };
+  return { lookup, cancel };
 }

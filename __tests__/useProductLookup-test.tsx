@@ -43,7 +43,6 @@ describe('useProductLookup', () => {
       type: LOOKUP_PRODUCTS_BY_CODE_REQUEST,
       payload: { code: '370V/GRO 777' }
     });
-    expect(hook.current.isLookingUp).toBe(true);
   });
 
   it('maps the response to product ids', () => {
@@ -53,7 +52,6 @@ describe('useProductLookup', () => {
     act(() => hook.current.lookup('370V/GRO 777', onResult));
     act(() => callbackOf(0)({ data: [{ id: 'p1' }, { id: 'p2' }, {}] }));
     expect(onResult).toHaveBeenCalledWith({ productIds: ['p1', 'p2'] });
-    expect(hook.current.isLookingUp).toBe(false);
   });
 
   it('treats a missing or non-list response as no products', () => {

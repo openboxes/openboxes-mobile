@@ -63,11 +63,9 @@ describe('useScanLookup', () => {
 
     act(() => hook.current.lookup(' BIN-1 ', onResult));
     expect(mockDispatch.mock.calls[0][0]).toMatchObject({ type: 'TEST_LOOKUP', payload: { code: 'BIN-1' } });
-    expect(hook.current.isLookingUp).toBe(true);
 
     act(() => callbackOf(0)({ data: { id: 'loc1' } }));
     expect(onResult).toHaveBeenCalledWith({ value: 'loc1' });
-    expect(hook.current.isLookingUp).toBe(false);
   });
 
   it('prefixes the error message', () => {
@@ -112,11 +110,9 @@ describe('useScanLookup', () => {
 
     act(() => callbackOf(0)({ data: {} }));
     expect(partial).not.toHaveBeenCalled();
-    expect(hook.current.isLookingUp).toBe(true);
 
     act(() => callbackOf(1)({ data: { id: 'p777' } }));
     expect(complete).toHaveBeenCalledWith({ value: 'p777' });
-    expect(hook.current.isLookingUp).toBe(false);
   });
 
   it('drops the replaced result even when it arrives after the newer one', () => {
@@ -131,7 +127,6 @@ describe('useScanLookup', () => {
 
     expect(second).toHaveBeenCalledWith({ value: 'B' });
     expect(first).not.toHaveBeenCalled();
-    expect(hook.current.isLookingUp).toBe(false);
   });
 
   it('ignores a repeat of the code already being looked up', () => {
@@ -147,7 +142,6 @@ describe('useScanLookup', () => {
 
     act(() => hook.current.lookup('A', onResult));
     act(() => hook.current.cancel());
-    expect(hook.current.isLookingUp).toBe(false);
 
     act(() => callbackOf(0)({ data: { id: 'A' } }));
     expect(onResult).not.toHaveBeenCalled();
@@ -159,7 +153,6 @@ describe('useScanLookup', () => {
 
     act(() => hook.current.lookup('A', stale));
     blur();
-    expect(hook.current.isLookingUp).toBe(false);
 
     act(() => callbackOf(0)({ data: { id: 'A' } }));
     expect(stale).not.toHaveBeenCalled();
