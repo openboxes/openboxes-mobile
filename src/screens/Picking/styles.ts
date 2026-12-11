@@ -44,7 +44,7 @@ export default StyleSheet.create({
     borderBottomWidth: 0
   },
   optionRowSelected: {
-    backgroundColor: '#E8F0FE',
+    backgroundColor: Theme.colors.selectedBackground,
     borderLeftColor: Theme.colors.primary
   },
   optionRowContent: {

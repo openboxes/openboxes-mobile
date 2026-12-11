@@ -7,6 +7,7 @@ import { Badge } from '../../components/Badge';
 import { SegmentedControl, SegmentedOption } from '../../components/SegmentedControl';
 import { EMPTY_FALLBACK } from '../../constants';
 import { DetailChip, SortationProduct, SortationTask } from '../../types/sortation';
+import { scanHighlight } from '../../utils/scanHighlight';
 import Theme from '../../utils/Theme';
 import styles from './styles';
 
@@ -106,13 +107,21 @@ export default function SortationProductDetails({
         </Chip>
       ) : null}
 
-      {detailsChips.map(({ icon, value, label, isActive }) => (
-        <Chip key={label} icon={icon} style={[styles.chipDefault, styles.topSpace, isActive && styles.chipActive]}>
-          <Text style={styles.chipText}>
-            {label}: <Text style={[styles.bold, styles.chipText]}>{value ?? EMPTY_FALLBACK}</Text>
-          </Text>
-        </Chip>
-      ))}
+      {detailsChips.map(({ icon, value, label, isActive }) => {
+        const highlight = scanHighlight(isActive);
+        return (
+          <Chip
+            key={label}
+            icon={icon}
+            selectedColor={highlight.color}
+            style={[styles.chipDefault, styles.topSpace, highlight.chip]}
+          >
+            <Text style={[styles.chipText, highlight.text]}>
+              {label}: <Text style={[styles.bold, styles.chipText, highlight.text]}>{value ?? EMPTY_FALLBACK}</Text>
+            </Text>
+          </Chip>
+        );
+      })}
 
       {showDirectPutawayRequired && (
         <>

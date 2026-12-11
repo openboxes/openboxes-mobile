@@ -109,7 +109,8 @@ export function ReplenishmentStagingLocationScreen() {
             {
               icon: 'package',
               label: 'Staging Location',
-              value: currentTask.stagingLocation?.name ?? '-'
+              value: currentTask.stagingLocation?.name ?? '-',
+              isActive: true
             }
           ]}
         />

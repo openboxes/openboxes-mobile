@@ -103,6 +103,7 @@ export default function PutawayLocationScanScreen() {
           taskIndex={currentTaskIndex}
           totalTasks={putawayTasks?.length || 0}
           showTaskCounter={!isUserDirected}
+          activeRow="destination"
           onOverrideDestination={() => setIsDialogVisible(true)}
         />
 

@@ -55,8 +55,7 @@ export default function CreateTransferCompleteScreen() {
       {
         icon: 'airplane-landing',
         label: 'To',
-        value: destination.locationNumber || destination.name,
-        isActive: true
+        value: destination.locationNumber || destination.name
       },
       {
         icon: 'tag',

@@ -117,7 +117,7 @@ const OutboundLoadingContainer = () => {
   return (
     <ScrollView>
       <View style={[styles.contentContainer, { backgroundColor: Theme.colors.surface }]}>
-        <OrderDetailsSection shipment={shipment} />
+        <OrderDetailsSection shipment={shipment} isLoadingLocationActive={!!shipment?.loadingLocationNumber} />
       </View>
       <Divider />
       <View style={styles.contentContainer}>
