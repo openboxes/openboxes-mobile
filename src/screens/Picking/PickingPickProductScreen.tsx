@@ -51,7 +51,7 @@ export default function PickingPickProductScreen() {
           </ProductDetails.Header>
 
           <ProductDetails.Separator />
-          <ProductDetails.Title />
+          <ProductDetails.Title isActive />
           <ProductDetails.Caption
             title={currentTask.inventoryItem.lotNumber}
             subtitle={parseFromISODateToLocaleString(currentTask.inventoryItem.expirationDate)}

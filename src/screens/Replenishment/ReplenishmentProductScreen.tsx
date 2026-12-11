@@ -60,7 +60,7 @@ export function ReplenishmentProductScreen() {
               label: 'Quantity Picked',
               value: `${currentTask.quantityPicked || 0} / ${currentTask.quantityRequired}`
             },
-            { icon: 'pin', label: 'Pick Product', value: currentTask.product?.name || HYPHEN }
+            { icon: 'pin', label: 'Pick Product', value: currentTask.product?.name || HYPHEN, isActive: true }
           ]}
         />
       </ProductDetails.Root>

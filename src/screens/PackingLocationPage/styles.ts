@@ -20,4 +20,8 @@ export default StyleSheet.create({
     height: ratio.height * 100,
     marginBottom: 10
   },
+  packingLocationName: {
+    paddingVertical: 4,
+    marginBottom: 4
+  }
 });

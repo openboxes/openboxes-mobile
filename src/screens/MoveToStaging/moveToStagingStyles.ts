@@ -4,8 +4,6 @@ import Theme from '../../utils/Theme';
 
 const HAIRLINE = Theme.colors.secondaryBackground;
 const WHITE = '#ffffff';
-// Ten sam odcień zaznaczenia, którego apka używa w AlternativeLocationSelector.
-const SELECTED_ROW = '#E8F0FE';
 const MOVING_BAND = '#E9EDF2';
 const MOVING_DIVIDER = '#CDD4DC';
 
@@ -143,7 +141,7 @@ export default StyleSheet.create({
   listSurface: { backgroundColor: WHITE },
 
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10 },
-  rowSelected: { backgroundColor: SELECTED_ROW },
+  rowSelected: { backgroundColor: Theme.colors.selectedBackground },
   rowMuted: { backgroundColor: Theme.colors.secondaryBackground },
   rowBody: { flex: 1, paddingRight: 10 },
   rowLeading: { marginRight: 8 },

@@ -46,10 +46,6 @@ export default StyleSheet.create({
     borderRadius: 4,
     alignItems: 'center'
   },
-  chipActive: {
-    borderWidth: 2,
-    borderColor: Theme.colors.primary
-  },
   chipWarning: {
     height: 28,
     justifyContent: 'flex-start',

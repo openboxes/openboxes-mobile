@@ -5,6 +5,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 
 import { EMPTY_FALLBACK } from '../../constants';
 import { SortationTask } from '../../types/sortation';
+import { scanHighlight } from '../../utils/scanHighlight';
 import Theme from '../../utils/Theme';
 import styles from './styles';
 
@@ -13,6 +14,7 @@ type PutawayDetailsProps = {
   taskIndex?: number;
   totalTasks?: number;
   showTaskCounter?: boolean;
+  activeRow?: 'product' | 'destination' | 'quantity';
   onOverrideDestination?: () => void;
 };
 
@@ -21,6 +23,7 @@ export default function PutawayDetails({
   taskIndex,
   totalTasks,
   showTaskCounter = true,
+  activeRow,
   onOverrideDestination
 }: PutawayDetailsProps) {
   if (!putawayDetails) {
@@ -29,6 +32,9 @@ export default function PutawayDetails({
 
   const { inventoryItem, quantity, container, destination } = putawayDetails;
   const destinationName = destination?.name ?? EMPTY_FALLBACK;
+  const productHighlight = scanHighlight(activeRow === 'product');
+  const destinationHighlight = scanHighlight(activeRow === 'destination');
+  const quantityHighlight = scanHighlight(activeRow === 'quantity');
 
   return (
     <View style={styles.productDetails}>
@@ -47,8 +53,10 @@ export default function PutawayDetails({
         </>
       )}
 
-      <Title style={styles.title}>{inventoryItem?.product?.productCode}</Title>
-      <Caption style={styles.caption}>{inventoryItem?.product?.name}</Caption>
+      <View style={productHighlight.block}>
+        <Title style={[styles.title, productHighlight.text]}>{inventoryItem?.product?.productCode}</Title>
+        <Caption style={styles.caption}>{inventoryItem?.product?.name}</Caption>
+      </View>
 
       <Chip icon="identifier" style={[styles.chipDefault, styles.topSpace]} textStyle={styles.chipText}>
         <Text>
@@ -57,14 +65,14 @@ export default function PutawayDetails({
       </Chip>
 
       {onOverrideDestination ? (
-        <View style={[styles.chipDestination, styles.topSpace]}>
+        <View style={[styles.chipDestination, styles.topSpace, destinationHighlight.chip]}>
           <MaterialCommunityIcons
             name="map-marker"
             size={16}
-            color={Theme.colors.text}
+            color={destinationHighlight.color ?? Theme.colors.text}
             style={styles.chipDestinationIcon}
           />
-          <Text style={[styles.chipText, styles.chipDestinationLabel]} numberOfLines={1}>
+          <Text style={[styles.chipText, styles.chipDestinationLabel, destinationHighlight.text]} numberOfLines={1}>
             Destination: <Text style={styles.bold}>{destinationName}</Text>
           </Text>
           <TouchableOpacity hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} onPress={onOverrideDestination}>
@@ -72,14 +80,24 @@ export default function PutawayDetails({
           </TouchableOpacity>
         </View>
       ) : (
-        <Chip icon="map-marker" style={[styles.chipDefault, styles.topSpace]} textStyle={styles.chipText}>
+        <Chip
+          icon="map-marker"
+          selectedColor={destinationHighlight.color}
+          style={[styles.chipDefault, styles.topSpace, destinationHighlight.chip]}
+          textStyle={[styles.chipText, destinationHighlight.text]}
+        >
           <Text>
             Destination: <Text style={styles.bold}>{destinationName}</Text>
           </Text>
         </Chip>
       )}
 
-      <Chip icon="cube" style={[styles.chipDefault, styles.topSpace]} textStyle={styles.chipText}>
+      <Chip
+        icon="cube"
+        selectedColor={quantityHighlight.color}
+        style={[styles.chipDefault, styles.topSpace, quantityHighlight.chip]}
+        textStyle={[styles.chipText, quantityHighlight.text]}
+      >
         <Text>
           Putaway Quantity: <Text style={styles.bold}>{quantity ?? EMPTY_FALLBACK}</Text>
         </Text>

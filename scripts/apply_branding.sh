@@ -174,6 +174,32 @@ else
 fi
 echo "Shared Primary Color processed."
 echo ""
+
+# Shared Scan Highlight Color
+echo "Processing Shared Scan Highlight Color..."
+SCAN_HIGHLIGHT_COLOR=""
+
+if [ -f "${SETTINGS_FILE}" ] && command -v jq &>/dev/null; then
+    SCAN_HIGHLIGHT_COLOR=$(jq -r '.scan_highlight_color // empty' "${SETTINGS_FILE}")
+fi
+
+if [ -z "${SCAN_HIGHLIGHT_COLOR}" ]; then
+    echo "  'scan_highlight_color' not set in ${SETTINGS_FILE}. Keeping the default scan highlight color."
+elif [[ ! "${SCAN_HIGHLIGHT_COLOR}" =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+    echo "  Error: 'scan_highlight_color' must be a hex color like #E3EEFD, got '${SCAN_HIGHLIGHT_COLOR}'."
+    exit 1
+else
+    SCAN_HIGHLIGHT_LINE_PATTERN='^(export const brandScanHighlightColor: string \| null = )[^;]*;'
+    if ! grep -Eq "${SCAN_HIGHLIGHT_LINE_PATTERN}" "${THEME_FILE}"; then
+        echo "  Error: brandScanHighlightColor line not found in ${THEME_FILE}."
+        exit 1
+    fi
+    sed -i.pre-color.bak -E "s@${SCAN_HIGHLIGHT_LINE_PATTERN}@\1'${SCAN_HIGHLIGHT_COLOR}';@" "${THEME_FILE}"
+    rm "${THEME_FILE}.pre-color.bak"
+    echo "  Set scan highlight color to '${SCAN_HIGHLIGHT_COLOR}' in ${THEME_FILE}"
+fi
+echo "Shared Scan Highlight Color processed."
+echo ""
 echo ">>> Shared Asset Processing Complete."
 echo ""
 

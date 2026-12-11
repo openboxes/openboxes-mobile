@@ -14,6 +14,7 @@ import { lookupLocationByCodeAction } from '../../redux/actions/createTransfer';
 import { setPutawayCandidateRemainingQuantity, submitPutawayItem } from '../../redux/actions/putaways';
 import { RootState } from '../../redux/reducers';
 import { putawayCandidateKey } from '../../utils/putawayCandidate';
+import { scanHighlightStyles } from '../../utils/scanHighlight';
 import styles from './styles';
 
 const PutawayItemDetail = () => {
@@ -162,9 +163,11 @@ const PutawayItemDetail = () => {
             <Text style={styles.label}>Current Location</Text>
             <Text style={styles.value}>{state.putAwayItem?.['currentLocation.name'] || 'Default'}</Text>
           </View>
-          <View style={styles.columnItem}>
-            <Text style={styles.label}>Putaway Location</Text>
-            <Text style={styles.value}>{state.putAwayItem?.['putawayLocation.name'] || 'Default'}</Text>
+          <View style={[styles.columnItem, scanHighlightStyles.block]}>
+            <Text style={[styles.label, scanHighlightStyles.text]}>Putaway Location</Text>
+            <Text style={[styles.value, scanHighlightStyles.text]}>
+              {state.putAwayItem?.['putawayLocation.name'] || 'Default'}
+            </Text>
           </View>
         </View>
       </View>

@@ -5,6 +5,7 @@ import { Chip, Divider, Text, Title } from 'react-native-paper';
 import { ProductIcon } from '../../components/Icons';
 import { EMPTY_FALLBACK } from '../../constants';
 import { DetailChip } from '../../types/sortation';
+import { scanHighlight } from '../../utils/scanHighlight';
 import styles from './styles';
 
 export type CreateTransferDetailsPanelProps = {
@@ -28,13 +29,21 @@ function CreateTransferDetailsPanel({ productCode, productName, detailsChips }: 
 
       <Title style={styles.title}>{productName}</Title>
 
-      {detailsChips.map(({ icon, value, label, isActive }) => (
-        <Chip key={label} icon={icon} style={[styles.chipDefault, styles.topSpace, isActive && styles.chipActive]}>
-          <Text style={styles.chipText}>
-            {label}: <Text style={[styles.bold, styles.chipText]}>{value ?? EMPTY_FALLBACK}</Text>
-          </Text>
-        </Chip>
-      ))}
+      {detailsChips.map(({ icon, value, label, isActive }) => {
+        const highlight = scanHighlight(isActive);
+        return (
+          <Chip
+            key={label}
+            icon={icon}
+            selectedColor={highlight.color}
+            style={[styles.chipDefault, styles.topSpace, highlight.chip]}
+          >
+            <Text style={[styles.chipText, highlight.text]}>
+              {label}: <Text style={[styles.bold, styles.chipText, highlight.text]}>{value ?? EMPTY_FALLBACK}</Text>
+            </Text>
+          </Chip>
+        );
+      })}
     </View>
   );
 }

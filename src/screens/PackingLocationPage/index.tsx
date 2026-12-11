@@ -13,6 +13,7 @@ import InputBox from '../../components/InputBox';
 import TICK from '../../assets/images/tick.png';
 import SCAN from '../../assets/images/scan.jpg';
 import CLEAR from '../../assets/images/icon_clear.png';
+import { scanHighlightStyles } from '../../utils/scanHighlight';
 
 const PackingLocationPage = () => {
   const dispatch = useDispatch();
@@ -145,7 +146,9 @@ const PackingLocationPage = () => {
       <View style={styles.from}>
         {packingLocation && (
           <View>
-            <Text>Packing location name: {packingLocation?.name}</Text>
+            <View style={[scanHighlightStyles.block, styles.packingLocationName]}>
+              <Text style={scanHighlightStyles.text}>Packing location name: {packingLocation?.name}</Text>
+            </View>
             <Text>Scan packing location number to validate:</Text>
             <InputBox
               editable
