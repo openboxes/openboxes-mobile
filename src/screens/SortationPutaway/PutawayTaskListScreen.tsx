@@ -1,5 +1,6 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { uniq } from 'lodash';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Button, Chip, Divider, Paragraph } from 'react-native-paper';
@@ -12,10 +13,11 @@ import { useScanFlash } from '../../components/ScanFlash';
 import { ScannerInput } from '../../components/ScannerInput';
 import { SearchButton } from '../../components/SearchButton';
 import { useSearchButton } from '../../components/SearchButton/useSearchButton';
+import { useProductLookup } from '../../hooks/useProductLookup';
 import { getPutawayDetailsByContainerId } from '../../redux/actions/putaways';
 import { RootState } from '../../redux/reducers';
 import { SortationTask } from '../../types/sortation';
-import { isProductBarcodeValid } from '../../utils/utils';
+import { filterPutawayTasks } from './putawayTaskFilter';
 import styles from './styles';
 
 type RootStackParamList = {
@@ -99,14 +101,18 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
   const dispatch = useDispatch();
   const putawayTasks = useSelector((state: RootState) => state.putawayReducer.putawayTasks) as SortationTask[];
   const [searchTerm, setSearchTerm] = useState('');
+  // Product ids a scan resolved to when it matched several tasks; while set, they filter the list instead of searchTerm.
+  const [scanProductIds, setScanProductIds] = useState<string[] | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const { flash } = useScanFlash();
+  const { lookup } = useProductLookup();
   const [expandedZones, setExpandedZones] = useState<{ [key: string]: boolean }>({});
   // A hardware scan fires onChange and onSubmit in the same tick, so state would still read its previous value here.
   const enteredManually = useRef(true);
 
   const resetFilters = () => {
     setSearchTerm('');
+    setScanProductIds(null);
     enteredManually.current = true;
   };
 
@@ -125,6 +131,7 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
 
   const handleScanChange = (text: string) => {
     setSearchTerm(text);
+    setScanProductIds(null);
     setScanError(null);
     enteredManually.current = false;
   };
@@ -134,26 +141,43 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
     if (!trimmed) {
       return;
     }
-    const matches = (putawayTasks ?? []).filter((task) => isProductBarcodeValid(trimmed, task.inventoryItem?.product));
+    const wasEnteredManually = enteredManually.current;
 
-    if (matches.length === 1) {
-      flash('pass');
-      navigateToTask(matches[0], enteredManually.current);
-      return;
-    }
-    if (matches.length > 1) {
-      setSearchTerm(matches[0].inventoryItem?.product?.productCode ?? trimmed);
-      return;
-    }
+    lookup(trimmed, ({ productIds, error }) => {
+      if (error) {
+        resetFilters();
+        setScanError(error);
+        flash('fail');
+        return;
+      }
 
-    resetFilters();
-    setScanError(`No putaway task found for the scanned product (${trimmed}).`);
-    flash('fail');
+      const matches = (putawayTasks ?? []).filter((task) => {
+        const productId = task.inventoryItem?.product?.id;
+        return !!productId && !!productIds?.includes(productId);
+      });
+
+      if (matches.length === 1) {
+        flash('pass');
+        navigateToTask(matches[0], wasEnteredManually);
+        return;
+      }
+      if (matches.length > 1) {
+        // List every matching task, even across several products, and let the user choose.
+        setSearchTerm(trimmed);
+        setScanProductIds(uniq(matches.map((task) => task.inventoryItem.product.id)));
+        return;
+      }
+
+      resetFilters();
+      setScanError(`No putaway task found for the scanned product (${trimmed}).`);
+      flash('fail');
+    });
   };
 
   const handleSearchSelect = (productCode: string) => {
     const matches = (putawayTasks ?? []).filter((task) => task.inventoryItem?.product?.productCode === productCode);
     enteredManually.current = true;
+    setScanProductIds(null);
     if (matches.length === 1) {
       navigateToTask(matches[0], true);
     } else {
@@ -176,19 +200,10 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
     }, [fetchTasks])
   );
 
-  const filteredTasks = useMemo(() => {
-    if (!putawayTasks) {
-      return [];
-    }
-    if (!searchTerm.trim()) {
-      return putawayTasks;
-    }
-    const term = searchTerm.toLowerCase().trim();
-    return putawayTasks.filter((task) => {
-      const productCode = task.inventoryItem?.product?.productCode?.toLowerCase() || '';
-      return productCode.includes(term);
-    });
-  }, [searchTerm, putawayTasks]);
+  const filteredTasks = useMemo(
+    () => filterPutawayTasks(putawayTasks, searchTerm, scanProductIds),
+    [searchTerm, scanProductIds, putawayTasks]
+  );
 
   const groupedTasks = useMemo(() => {
     if (!filteredTasks) {
