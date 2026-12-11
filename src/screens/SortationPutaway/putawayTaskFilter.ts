@@ -11,10 +11,7 @@ export function filterPutawayTasks(
     return [];
   }
   if (scanProductIds) {
-    return tasks.filter((task) => {
-      const productId = task.inventoryItem?.product?.id;
-      return !!productId && scanProductIds.includes(productId);
-    });
+    return tasks.filter((task) => scanProductIds.includes(task.inventoryItem.product.id));
   }
   const term = searchTerm.toLowerCase().trim();
   if (!term) {
