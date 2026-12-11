@@ -16,11 +16,7 @@ const toProductIds = (response: any): string[] => {
 // (product code, UPC, full part number, ...) identify a product, so screens compare product ids only.
 // Pending lookups are handled by useScanLookup (latest scan wins, dropped when the screen loses focus).
 export function useProductLookup() {
-  const {
-    lookup: lookupCode,
-    isLookingUp,
-    cancel
-  } = useScanLookup({
+  const { lookup: lookupCode, cancel } = useScanLookup({
     createAction: lookupProductsByCodeAction,
     mapResponse: toProductIds,
     errorMessage: 'Could not verify the scanned product'
@@ -35,5 +31,5 @@ export function useProductLookup() {
     [lookupCode]
   );
 
-  return { lookup, isLookingUp, cancel };
+  return { lookup, cancel };
 }
