@@ -1,5 +1,11 @@
+import React from 'react';
 import { StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Theme from './Theme';
+
+type ChipIcon = string | (() => JSX.Element);
+
+const CHIP_ICON_SIZE = 18;
 
 export const scanHighlightStyles = StyleSheet.create({
   chip: {
@@ -10,7 +16,6 @@ export const scanHighlightStyles = StyleSheet.create({
   block: {
     backgroundColor: Theme.colors.scanHighlight,
     borderRadius: 4,
-    marginHorizontal: -Theme.spacing.small,
     paddingHorizontal: Theme.spacing.small
   },
   row: {
@@ -18,8 +23,28 @@ export const scanHighlightStyles = StyleSheet.create({
   },
   text: {
     color: Theme.colors.primary
+  },
+  chipIcon: {
+    lineHeight: CHIP_ICON_SIZE
   }
 });
+
+function primaryChipIcon(icon?: ChipIcon): ChipIcon | undefined {
+  if (!icon) {
+    return undefined;
+  }
+  const color = Theme.colors.primary;
+  const element =
+    typeof icon === 'function'
+      ? React.cloneElement(icon(), { color })
+      : React.createElement(MaterialCommunityIcons, {
+          name: icon,
+          size: CHIP_ICON_SIZE,
+          color,
+          style: scanHighlightStyles.chipIcon
+        });
+  return () => element;
+}
 
 type ScanHighlight = {
   chip?: ViewStyle;
@@ -27,6 +52,7 @@ type ScanHighlight = {
   row?: ViewStyle;
   text?: TextStyle;
   color?: string;
+  icon: (icon?: ChipIcon) => ChipIcon | undefined;
 };
 
 const ACTIVE: ScanHighlight = {
@@ -34,10 +60,13 @@ const ACTIVE: ScanHighlight = {
   block: scanHighlightStyles.block,
   row: scanHighlightStyles.row,
   text: scanHighlightStyles.text,
-  color: Theme.colors.primary
+  color: Theme.colors.primary,
+  icon: primaryChipIcon
 };
 
-const INACTIVE: ScanHighlight = {};
+const INACTIVE: ScanHighlight = {
+  icon: (icon) => icon
+};
 
 export function scanHighlight(isActive = false): ScanHighlight {
   return isActive ? ACTIVE : INACTIVE;

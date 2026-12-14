@@ -128,8 +128,7 @@ function Item({ icon, label, value, secondaryValue, onPress, accessibilityLabel,
   ) : (
     <View>
       <Chip
-        icon={icon}
-        selectedColor={highlight.color}
+        icon={highlight.icon(icon)}
         style={[styles.chipDefault, styles.marginTopSmall, highlight.chip]}
         textStyle={onPress ? styles.pressableChipText : undefined}
       >

@@ -81,8 +81,7 @@ export default function PutawayDetails({
         </View>
       ) : (
         <Chip
-          icon="map-marker"
-          selectedColor={destinationHighlight.color}
+          icon={destinationHighlight.icon('map-marker')}
           style={[styles.chipDefault, styles.topSpace, destinationHighlight.chip]}
           textStyle={[styles.chipText, destinationHighlight.text]}
         >
@@ -93,8 +92,7 @@ export default function PutawayDetails({
       )}
 
       <Chip
-        icon="cube"
-        selectedColor={quantityHighlight.color}
+        icon={quantityHighlight.icon('cube')}
         style={[styles.chipDefault, styles.topSpace, quantityHighlight.chip]}
         textStyle={[styles.chipText, quantityHighlight.text]}
       >

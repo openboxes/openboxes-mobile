@@ -110,12 +110,7 @@ export default function SortationProductDetails({
       {detailsChips.map(({ icon, value, label, isActive }) => {
         const highlight = scanHighlight(isActive);
         return (
-          <Chip
-            key={label}
-            icon={icon}
-            selectedColor={highlight.color}
-            style={[styles.chipDefault, styles.topSpace, highlight.chip]}
-          >
+          <Chip key={label} icon={highlight.icon(icon)} style={[styles.chipDefault, styles.topSpace, highlight.chip]}>
             <Text style={[styles.chipText, highlight.text]}>
               {label}: <Text style={[styles.bold, styles.chipText, highlight.text]}>{value ?? EMPTY_FALLBACK}</Text>
             </Text>

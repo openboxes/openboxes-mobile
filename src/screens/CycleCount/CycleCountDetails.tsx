@@ -40,8 +40,7 @@ export default function CycleCountDetails({
     <View style={styles.productDetails}>
       <View style={styles.headerRow}>
         <Chip
-          icon="barcode"
-          selectedColor={productHighlight.color}
+          icon={productHighlight.icon('barcode')}
           style={[styles.chipDefault, productHighlight.chip]}
           textStyle={[styles.chipText, productHighlight.text]}
         >
@@ -61,8 +60,7 @@ export default function CycleCountDetails({
         return (
           <Chip
             key={label}
-            icon={icon}
-            selectedColor={highlight.color}
+            icon={highlight.icon(icon)}
             style={[styles.chipDefault, styles.topSpace, highlight.chip]}
             textStyle={[styles.chipText, highlight.text]}
           >

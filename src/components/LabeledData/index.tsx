@@ -9,9 +9,11 @@ import { Props } from './types';
 const LabeledData: React.FC<Props> = ({ style, label, value, defaultValue = HYPHEN, isActive }) => {
   const highlight = scanHighlight(isActive);
   return (
-    <View style={[style, isActive && styles.highlighted, highlight.row]}>
-      <Text style={[styles.label, highlight.text]}>{label}</Text>
-      <Text style={[styles.data, highlight.text]}>{value ?? defaultValue}</Text>
+    <View style={[style]}>
+      <View style={[isActive && styles.highlighted, highlight.row]}>
+        <Text style={[styles.label, highlight.text]}>{label}</Text>
+        <Text style={[styles.data, highlight.text]}>{value ?? defaultValue}</Text>
+      </View>
     </View>
   );
 };

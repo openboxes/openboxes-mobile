@@ -13,7 +13,6 @@ export default StyleSheet.create({
   },
   highlighted: {
     borderRadius: 4,
-    marginLeft: -4,
     marginRight: 4,
     paddingLeft: 4
   }
