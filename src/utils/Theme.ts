@@ -1,7 +1,8 @@
 import { DefaultTheme } from 'react-native-paper';
 
-// Set by scripts/apply_branding.sh from the brand's primary_color; keep on one line.
+// Set by scripts/apply_branding.sh from the brand's settings.json; keep each on one line.
 export const brandPrimaryColor: string | null = null;
+export const brandScanHighlightColor: string | null = null;
 
 export default {
   ...DefaultTheme,
@@ -15,6 +16,8 @@ export default {
   colors: {
     ...DefaultTheme.colors,
     primary: brandPrimaryColor ?? '#20345c',
+    scanHighlight: brandScanHighlightColor ?? '#E3EEFD',
+    selectedBackground: '#E8F0FE',
     secondaryBackground: '#e9ecef',
     secondaryForeground: '#495057',
     danger: '#B00020',

@@ -50,10 +50,6 @@ export default StyleSheet.create({
     borderRadius: 4,
     alignItems: 'center'
   },
-  chipActive: {
-    borderWidth: 2,
-    borderColor: Theme.colors.primary
-  },
   chipText: {
     fontSize: 12,
     color: Theme.colors.text

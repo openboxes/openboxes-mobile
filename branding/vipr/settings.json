@@ -1,4 +1,5 @@
 {
   "app_name": "VIPR",
-  "primary_color": "#005BC8"
+  "primary_color": "#005BC8",
+  "scan_highlight_color": "#E3EEFD"
 }

@@ -4,14 +4,22 @@ import { Chip, Divider, Subheading } from 'react-native-paper';
 
 import { HYPHEN } from '../../constants';
 import { Shipment } from '../../data/container/Shipment';
+import { scanHighlight } from '../../utils/scanHighlight';
 import { parseDateToISODate, parseFromISODateToLocaleString } from '../../utils/utils';
 import styles from '../OutboundStockDetails/styles';
 
-const OrderDetailsSection = ({ shipment }: { shipment: Shipment | null }) => {
+const OrderDetailsSection = ({
+  shipment,
+  isLoadingLocationActive
+}: {
+  shipment: Shipment | null;
+  isLoadingLocationActive?: boolean;
+}) => {
   if (!shipment) {
     return null;
   }
 
+  const loadingLocationHighlight = scanHighlight(isLoadingLocationActive);
   const parsedExpectedShippingDate = parseDateToISODate(shipment?.expectedShippingDate || '');
   const formattedExpectedShippingDate = parseFromISODateToLocaleString(parsedExpectedShippingDate);
 
@@ -37,9 +45,9 @@ const OrderDetailsSection = ({ shipment }: { shipment: Shipment | null }) => {
       </View>
 
       <View style={styles.rowItem}>
-        <View style={styles.columnItem}>
-          <Text style={styles.label}>Loading Location</Text>
-          <Text style={styles.value}>{shipment.loadingLocation ?? HYPHEN}</Text>
+        <View style={[styles.columnItem, loadingLocationHighlight.block]}>
+          <Text style={[styles.label, loadingLocationHighlight.text]}>Loading Location</Text>
+          <Text style={[styles.value, loadingLocationHighlight.text]}>{shipment.loadingLocation ?? HYPHEN}</Text>
         </View>
 
         <View style={styles.columnItem}>

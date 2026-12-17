@@ -86,6 +86,7 @@ export default function PutawayProductScanScreen() {
         taskIndex={currentTaskIndex}
         totalTasks={putawayTasks.length}
         showTaskCounter={!isUserDirected}
+        activeRow="product"
       />
 
       <Divider />

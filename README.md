@@ -176,6 +176,7 @@ For each brand you want to create (e.g., "vipr"), you'll need to prepare several
         }
         ```
       - Optionally, `primary_color` overrides the app's primary color (e.g., `"primary_color": "#005BC8"`). It must be a 6-digit hex color. When it is omitted, the app keeps its default colors.
+      - Optionally, `scan_highlight_color` overrides the background of the row the user needs to scan on scan screens (e.g., `"scan_highlight_color": "#E3EEFD"`). It must be a 6-digit hex color. When it is omitted, the app keeps its default highlight color.
       - _Note: If your app name contains special XML characters (`&`, `<`, `>`, `"`, `'`) and you are relying on `sed` (the script's primary method), ensure they are XML-escaped in this file (e.g., `My App &amp; Co.`)._
 
 ### Step 2: Verify Your Brand's Directory Structure
@@ -220,6 +221,7 @@ After preparing and placing all assets, your brand's directory (e.g., `branding/
     - Copying the in-app logo to `src/assets/images/logo.png`.
     - Updating the Android app display name in `strings.xml` using the `app_name` from your brand's `settings.json`.
     - Setting the app's primary color in `src/utils/Theme.ts` using the `primary_color` from your brand's `settings.json`.
+    - Setting the scan highlight color in `src/utils/Theme.ts` using the `scan_highlight_color` from your brand's `settings.json`.
 
 ### Step 4: Clean, Build, and Run Your Application
 

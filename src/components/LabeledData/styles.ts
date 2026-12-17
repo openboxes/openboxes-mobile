@@ -10,5 +10,10 @@ export default StyleSheet.create({
     fontSize: 12,
     color: Theme.colors.text,
     width: '90%'
+  },
+  highlighted: {
+    borderRadius: 4,
+    marginRight: 4,
+    paddingLeft: 4
   }
 });
