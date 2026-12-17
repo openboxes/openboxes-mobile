@@ -38,9 +38,9 @@ export default function PutawayProductScanScreen() {
   const putawayTasks = useSelector((state: RootState) => state.putawayReducer.putawayTasks) as SortationTask[];
   const putawayDetails = task ?? putawayTasks?.[currentTaskIndex];
   const productScan = useScanField();
-  const { lookup } = useProductLookup();
+  const { lookup, cancel } = useProductLookup();
   const resetProductScan = productScan.setValue;
-  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange });
+  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange, onOpen: cancel });
 
   useEffect(() => {
     resetProductScan(EMPTY_STRING);

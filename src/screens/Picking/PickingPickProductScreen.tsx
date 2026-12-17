@@ -22,8 +22,8 @@ import styles from './styles';
 export default function PickingPickProductScreen() {
   const { currentTask, currentTaskIndex, allTasksCount } = usePickingContext();
   const productScan = useScanField();
-  const { lookup } = useProductLookup();
-  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange });
+  const { lookup, cancel } = useProductLookup();
+  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange, onOpen: cancel });
 
   if (!currentTask) {
     return null;

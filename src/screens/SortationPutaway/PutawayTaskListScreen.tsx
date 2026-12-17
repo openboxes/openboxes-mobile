@@ -105,7 +105,7 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
   const [scanProductIds, setScanProductIds] = useState<string[] | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const { flash } = useScanFlash();
-  const { lookup } = useProductLookup();
+  const { lookup, cancel } = useProductLookup();
   const [expandedZones, setExpandedZones] = useState<{ [key: string]: boolean }>({});
   // A hardware scan fires onChange and onSubmit in the same tick, so state would still read its previous value here.
   const enteredManually = useRef(true);
@@ -185,7 +185,7 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
     }
   };
 
-  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: handleSearchSelect });
+  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: handleSearchSelect, onOpen: cancel });
 
   const fetchTasks = useCallback(
     (done?: () => void) => {
