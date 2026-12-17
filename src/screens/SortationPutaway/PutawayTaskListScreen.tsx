@@ -129,7 +129,10 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
     });
   };
 
+  // Changing the input, clearing the filters or selecting a search result abandons the scan still being looked up,
+  // so its late result can't navigate, re-apply a filter or clear the newer input.
   const handleScanChange = (text: string) => {
+    cancel();
     setSearchTerm(text);
     setScanProductIds(null);
     setScanError(null);
@@ -175,6 +178,7 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
   };
 
   const handleSearchSelect = (productCode: string) => {
+    cancel();
     const matches = (putawayTasks ?? []).filter((task) => task.inventoryItem?.product?.productCode === productCode);
     enteredManually.current = true;
     setScanProductIds(null);
@@ -253,6 +257,7 @@ export default function PutawayTaskListScreen({ route }: PutawayTaskListScreenPr
   };
 
   const handleClearSearch = () => {
+    cancel();
     resetFilters();
   };
 

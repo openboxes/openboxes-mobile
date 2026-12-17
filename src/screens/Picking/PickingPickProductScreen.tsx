@@ -23,7 +23,16 @@ export default function PickingPickProductScreen() {
   const { currentTask, currentTaskIndex, allTasksCount } = usePickingContext();
   const productScan = useScanField();
   const { lookup, cancel } = useProductLookup();
-  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange, onOpen: cancel });
+  const productScanOnChange = productScan.onChange;
+  // A changed or cleared input abandons the scan still being looked up, so its late result can't act on the screen
+  const handleProductChange = React.useCallback(
+    (text: string) => {
+      cancel();
+      productScanOnChange(text);
+    },
+    [cancel, productScanOnChange]
+  );
+  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: handleProductChange, onOpen: cancel });
 
   if (!currentTask) {
     return null;
@@ -120,7 +129,7 @@ export default function PickingPickProductScreen() {
               value={productScan.value}
               isEnabled={!isSearchOpen}
               danger={!!productScan.error}
-              onChange={productScan.onChange}
+              onChange={handleProductChange}
               onSubmit={handleScan}
             />
             <SearchButton searchType="product" {...searchButtonProps} />

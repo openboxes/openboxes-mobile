@@ -1,5 +1,5 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Divider, Subheading } from 'react-native-paper';
 import { useSelector } from 'react-redux';
@@ -40,11 +40,21 @@ export default function PutawayProductScanScreen() {
   const productScan = useScanField();
   const { lookup, cancel } = useProductLookup();
   const resetProductScan = productScan.setValue;
-  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange, onOpen: cancel });
+  const productScanOnChange = productScan.onChange;
+  // A changed or cleared input abandons the scan still being looked up, so its late result can't act on the screen
+  const handleProductChange = useCallback(
+    (text: string) => {
+      cancel();
+      productScanOnChange(text);
+    },
+    [cancel, productScanOnChange]
+  );
+  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: handleProductChange, onOpen: cancel });
 
   useEffect(() => {
+    cancel();
     resetProductScan(EMPTY_STRING);
-  }, [currentTaskIndex, putawayDetails?.id, resetProductScan]);
+  }, [currentTaskIndex, putawayDetails?.id, resetProductScan, cancel]);
 
   if (!putawayDetails) {
     return (
@@ -108,7 +118,7 @@ export default function PutawayProductScanScreen() {
             value={productScan.value}
             isEnabled={!isSearchOpen}
             danger={!!productScan.error}
-            onChange={productScan.onChange}
+            onChange={handleProductChange}
             onSubmit={handleProcessing}
           />
           <SearchButton searchType="product" {...searchButtonProps} />
