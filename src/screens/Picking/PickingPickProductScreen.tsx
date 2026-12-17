@@ -8,9 +8,10 @@ import { ScannerInput } from '../../components/ScannerInput';
 import { SearchButton } from '../../components/SearchButton';
 import { useSearchButton } from '../../components/SearchButton/useSearchButton';
 import { EMPTY_STRING, HYPHEN } from '../../constants';
+import { useProductLookup } from '../../hooks/useProductLookup';
 import { useScanField } from '../../hooks/useScanField';
 import { navigate } from '../../NavigationService';
-import { isProductBarcodeValid, parseFromISODateToLocaleString } from '../../utils/utils';
+import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
 import { HandlingInstructions } from './HandlingInstructions';
 import { OrderCommentsItem } from './OrderComments';
@@ -21,24 +22,41 @@ import styles from './styles';
 export default function PickingPickProductScreen() {
   const { currentTask, currentTaskIndex, allTasksCount } = usePickingContext();
   const productScan = useScanField();
-  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: productScan.onChange });
+  const { lookup, cancel } = useProductLookup();
+  const productScanOnChange = productScan.onChange;
+  // A changed or cleared input abandons the scan still being looked up, so its late result can't act on the screen
+  const handleProductChange = React.useCallback(
+    (text: string) => {
+      cancel();
+      productScanOnChange(text);
+    },
+    [cancel, productScanOnChange]
+  );
+  const { isSearchOpen, searchButtonProps } = useSearchButton({ onSelect: handleProductChange, onOpen: cancel });
 
   if (!currentTask) {
     return null;
   }
 
   function handleScan(scannedBarcode: string) {
-    const isValid = isProductBarcodeValid(scannedBarcode, currentTask?.product);
+    const expectedProduct = currentTask?.product;
 
-    if (!isValid) {
-      productScan.fail(`Incorrect product scanned (${scannedBarcode}). Expected: ${currentTask?.product.productCode}.`);
-      return;
-    }
+    lookup(scannedBarcode, ({ productIds, error }) => {
+      if (error) {
+        productScan.fail(error);
+        return;
+      }
 
-    productScan.pass();
-    navigate('PickingPickQuantity');
+      if (!expectedProduct?.id || !productIds?.includes(expectedProduct.id)) {
+        productScan.fail(`Incorrect product scanned (${scannedBarcode}). Expected: ${expectedProduct?.productCode}.`);
+        return;
+      }
 
-    productScan.setValue(EMPTY_STRING);
+      productScan.pass();
+      navigate('PickingPickQuantity');
+
+      productScan.setValue(EMPTY_STRING);
+    });
   }
 
   return (
@@ -111,7 +129,7 @@ export default function PickingPickProductScreen() {
               value={productScan.value}
               isEnabled={!isSearchOpen}
               danger={!!productScan.error}
-              onChange={productScan.onChange}
+              onChange={handleProductChange}
               onSubmit={handleScan}
             />
             <SearchButton searchType="product" {...searchButtonProps} />

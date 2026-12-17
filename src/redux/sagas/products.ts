@@ -1,10 +1,11 @@
-import { call, put, select, takeLatest } from 'redux-saga/effects';
+import { call, put, select, takeEvery, takeLatest } from 'redux-saga/effects';
 import {
   GET_PRODUCT_BY_ID_REQUEST,
   GET_PRODUCT_BY_ID_REQUEST_SUCCESS,
   GET_PRODUCTS_REQUEST,
   GET_PRODUCTS_REQUEST_SUCCESS,
   GET_SORTATION_DETAILS_BY_BARCODE,
+  LOOKUP_PRODUCTS_BY_CODE_REQUEST,
   PRINT_LABEL_REQUEST,
   PRINT_LABEL_REQUEST_SUCCESS,
   SEARCH_BARCODE,
@@ -295,6 +296,19 @@ export function* updateProductIdentifierSaga(action: any) {
   }
 }
 
+export function* lookupProductsByCode(action: any) {
+  try {
+    const response = yield call(api.lookupProductsByCode, action.payload.code);
+    yield call(action.callback, { data: response?.data ?? [] });
+  } catch (error: any) {
+    // Always answer, so a screen waiting for the lookup is never left waiting (a 401 also navigates to Login)
+    yield call(action.callback, {
+      error: true,
+      errorMessage: error?.message
+    });
+  }
+}
+
 export default function* watcher() {
   yield takeLatest(GET_PRODUCTS_REQUEST, getProducts);
   yield takeLatest(SEARCH_PRODUCTS_BY_NAME_REQUEST, searchProductsByName);
@@ -307,4 +321,5 @@ export default function* watcher() {
   yield takeLatest(SEARCH_BARCODE, searchBarcode);
   yield takeLatest(GET_SORTATION_DETAILS_BY_BARCODE, getSortationDetailsSaga);
   yield takeLatest(UPDATE_PRODUCT_IDENTIFIER_REQUEST, updateProductIdentifierSaga);
+  yield takeEvery(LOOKUP_PRODUCTS_BY_CODE_REQUEST, lookupProductsByCode);
 }

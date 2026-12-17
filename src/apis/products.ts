@@ -79,6 +79,11 @@ export function getProductByBarcode(barcode: string) {
   return apiClient.get(`/barcodes?id=${encodeURIComponent(barcode)}`);
 }
 
+// Every product a scanned code identifies; the backend decides which codes identify a product
+export function lookupProductsByCode(code: string) {
+  return apiClient.get(`/mobile/products/lookup?searchTerm=${encodeURIComponent(code)}`);
+}
+
 export function updateProductIdentifier(id: string, type: string, value: string) {
   return apiClient.put(`/mobile/products/${id}/identifiers`, {
     identifier: { type, value }
