@@ -140,6 +140,7 @@ export default StyleSheet.create({
   headerBlock: { backgroundColor: WHITE, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14 },
   headerTitle: { fontSize: 20, fontWeight: 'bold', color: Theme.colors.text },
   headerSubtitle: { fontSize: 13, color: Theme.colors.secondaryForeground, marginTop: 4, lineHeight: 19 },
+  headerStaged: { fontSize: 13, fontWeight: 'bold', color: Theme.colors.infoForeground, marginTop: 4, lineHeight: 19 },
   listSurface: { backgroundColor: WHITE },
 
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10 },
@@ -249,6 +250,13 @@ export default StyleSheet.create({
     backgroundColor: Theme.colors.secondaryBackground
   },
   noteText: { fontSize: 14, color: Theme.colors.secondaryForeground, lineHeight: 20 },
+  noteBoxInfo: {
+    backgroundColor: Theme.colors.infoBackground,
+    borderLeftWidth: 3,
+    borderLeftColor: Theme.colors.infoForeground
+  },
+  noteTextInfo: { color: Theme.colors.infoForeground },
+  noteTextStrong: { fontWeight: 'bold' },
 
   actionBar: { padding: 16 },
   completeNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: 14 },

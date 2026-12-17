@@ -16,7 +16,7 @@ import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
 import { HandlingInstructions } from './HandlingInstructions';
 import { OrderCommentsItem } from './OrderComments';
-import { proceedToNextOrComplete } from './lib';
+import { orderStagedAtItems, proceedToNextOrComplete } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
 
@@ -174,7 +174,8 @@ export default function PickingPickQuantityScreen() {
                   label: 'Quantity Picked',
                   value: `${currentTask.quantityPicked || 0} / ${currentTask.quantityRequired}`
                 },
-                { icon: 'pin', label: 'Pick Location', value: currentTask.location?.name || 'Default' }
+                { icon: 'pin', label: 'Pick Location', value: currentTask.location?.name || 'Default' },
+                ...orderStagedAtItems(currentTask)
               ]}
             />
           </ProductDetails.Root>

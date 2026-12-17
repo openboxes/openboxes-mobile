@@ -7,6 +7,7 @@ import Theme from '../../utils/Theme';
 
 type Props = {
   visible: boolean;
+  title?: string;
   message?: string;
   onScanAnother: () => void;
   onStageAnyway: () => void;
@@ -17,6 +18,7 @@ type Props = {
 
 export default function StagingLocationZoneMismatchModal({
   visible,
+  title = 'Different staging zone',
   message,
   onScanAnother,
   onStageAnyway,
@@ -26,7 +28,7 @@ export default function StagingLocationZoneMismatchModal({
     <Modal transparent animationType="slide" visible={visible} onRequestClose={onScanAnother}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          <Subheading style={styles.modalTitleText}>Different staging zone</Subheading>
+          <Subheading style={styles.modalTitleText}>{title}</Subheading>
           <Paragraph style={styles.modalDescription}>{message}</Paragraph>
 
           <Button mode="contained" onPress={onScanAnother}>

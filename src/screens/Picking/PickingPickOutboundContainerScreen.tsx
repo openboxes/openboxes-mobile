@@ -16,7 +16,7 @@ import { parseFromISODateToLocaleString } from '../../utils/utils';
 import { CustomerDetails } from './CustomerDetails';
 import { HandlingInstructions } from './HandlingInstructions';
 import { OrderCommentsItem } from './OrderComments';
-import { revalidateTaskAndProceed } from './lib';
+import { orderStagedAtItems, revalidateTaskAndProceed } from './lib';
 import { usePickingContext } from './PickingContext';
 import styles from './styles';
 
@@ -183,7 +183,8 @@ export default function PickingPickOutboundContainerScreen() {
                 icon: 'pin',
                 label: 'Outbound Container Id',
                 value: currentTask.outboundContainer?.locationNumber ?? 'New'
-              }
+              },
+              ...orderStagedAtItems(currentTask)
             ]}
           />
         </ProductDetails.Root>
