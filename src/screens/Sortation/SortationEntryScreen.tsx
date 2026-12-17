@@ -5,7 +5,7 @@ import { Divider, Paragraph, Text, Title } from 'react-native-paper';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch } from 'react-redux';
 
-import IconProducts from '../../assets/images/icon_products.svg';
+import { ProductIcon } from '../../components/Icons';
 import { ScanErrorText } from '../../components/ScanErrorText';
 import { ScannerInput } from '../../components/ScannerInput';
 import { SearchButton } from '../../components/SearchButton';
@@ -107,7 +107,7 @@ export default function SortationEntryScreen() {
           label="Product"
           placeholder="Scan product barcode"
           value={productScan.value}
-          leftIcon={<IconProducts height={24} width={24} />}
+          leftIcon={<ProductIcon size={24} />}
           isEnabled={!isSearchOpen}
           danger={!!productScan.error}
           onChange={handleBarcodeChange}

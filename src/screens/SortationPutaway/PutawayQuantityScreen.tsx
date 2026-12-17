@@ -251,6 +251,7 @@ export default function PutawayQuantityScreen() {
           taskIndex={currentTaskIndex}
           totalTasks={putawayTasks?.length || 0}
           showTaskCounter={!isUserDirected}
+          activeRow="quantity"
           onOverrideDestination={() => setIsDialogVisible(true)}
         />
         <Divider />

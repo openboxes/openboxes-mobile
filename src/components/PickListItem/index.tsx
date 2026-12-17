@@ -74,11 +74,18 @@ const PickListItem: React.FC<Props> = ({ item, onPickItem }) => {
   const productColumns = [
     { label: 'Product Code', value: item?.productCode },
     { label: 'Product Name', value: item?.['product.name'] },
-    showLotNumber ? { label: 'Lot Number', value: item?.lotNumber, defaultValue: 'Default' } : null
+    showLotNumber
+      ? { label: 'Lot Number', value: item?.lotNumber, defaultValue: 'Default', isActive: !!item?.lotNumber }
+      : null
   ].filter(Boolean);
 
   const locationColumns = [
-    { label: 'Location', value: item?.['binLocation.name'], defaultValue: 'Default' },
+    {
+      label: 'Location',
+      value: item?.['binLocation.name'],
+      defaultValue: 'Default',
+      isActive: !!item?.['binLocation.name']
+    },
     showLocationType ? { label: 'Type', value: item?.['binLocation.locationType'], defaultValue: 'None' } : null,
     { label: 'Zone', value: item?.['binLocation.zoneName'], defaultValue: 'None' }
   ].filter(Boolean);

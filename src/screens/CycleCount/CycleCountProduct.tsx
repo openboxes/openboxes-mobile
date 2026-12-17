@@ -34,7 +34,7 @@ export default function CycleCountProduct() {
       style={styles.contentWrapper}
       contentContainerStyle={styles.contentContainer}
     >
-      <CycleCountDetails cycleCountDetails={MOCKED_CYCLE_COUNT} />
+      <CycleCountDetails cycleCountDetails={MOCKED_CYCLE_COUNT} activeRow="product" />
 
       <Divider />
 

@@ -5,6 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { HYPHEN } from '../../constants';
 import Product from '../../data/product/Product';
+import { scanHighlight } from '../../utils/scanHighlight';
 import styles from './styles';
 
 export type ProductDetailsItem = {
@@ -14,6 +15,7 @@ export type ProductDetailsItem = {
   secondaryValue?: string | null;
   onPress?: () => void;
   accessibilityLabel?: string;
+  isActive?: boolean;
 };
 
 type ProductContextType = {
@@ -65,13 +67,14 @@ function Badge({ icon, label, children }: { icon?: string; label?: string; child
   );
 }
 
-function Title() {
+function Title({ isActive }: { isActive?: boolean }) {
   const { product } = useProduct();
+  const highlight = scanHighlight(isActive);
   return (
-    <>
-      <PaperTitle style={styles.title}>{product.productCode}</PaperTitle>
+    <View style={highlight.block}>
+      <PaperTitle style={[styles.title, highlight.text]}>{product.productCode}</PaperTitle>
       <PaperCaption style={styles.caption}>{product.name}</PaperCaption>
-    </>
+    </View>
   );
 }
 
@@ -95,20 +98,24 @@ function List({ items }: { items: ProductDetailsItem[] }) {
   );
 }
 
-function Item({ icon, label, value, secondaryValue, onPress, accessibilityLabel }: ProductDetailsItem) {
+function Item({ icon, label, value, secondaryValue, onPress, accessibilityLabel, isActive }: ProductDetailsItem) {
+  const highlight = scanHighlight(isActive);
   const primaryLine = (
-    <Text style={styles.chipText} numberOfLines={1}>
-      {label}: <Text style={[styles.chipText, styles.fontBold]}>{value ?? HYPHEN}</Text>
+    <Text style={[styles.chipText, highlight.text]} numberOfLines={1}>
+      {label}: <Text style={[styles.chipText, styles.fontBold, highlight.text]}>{value ?? HYPHEN}</Text>
     </Text>
   );
 
   const content = secondaryValue ? (
-    <View style={[styles.chipStacked, styles.marginTopSmall]}>
-      {icon ? <Icon name={icon} size={18} style={styles.chipStackedIcon} /> : null}
+    <View style={[styles.chipStacked, styles.marginTopSmall, highlight.chip]}>
+      {icon ? <Icon name={icon} size={18} style={[styles.chipStackedIcon, highlight.text]} /> : null}
       <View style={styles.chipStackedText}>
-        <Text style={[styles.chipText, styles.chipStackedFirstLine]}>{`${label}: `}</Text>
+        <Text style={[styles.chipText, styles.chipStackedFirstLine, highlight.text]}>{`${label}: `}</Text>
         <View style={styles.chipStackedValue}>
-          <Text style={[styles.chipText, styles.chipStackedFirstLine, styles.fontBold]} numberOfLines={1}>
+          <Text
+            style={[styles.chipText, styles.chipStackedFirstLine, styles.fontBold, highlight.text]}
+            numberOfLines={1}
+          >
             {value ?? HYPHEN}
           </Text>
           <Text style={styles.chipSecondaryLine} numberOfLines={1}>
@@ -122,7 +129,8 @@ function Item({ icon, label, value, secondaryValue, onPress, accessibilityLabel 
     <View>
       <Chip
         icon={icon}
-        style={[styles.chipDefault, styles.marginTopSmall]}
+        selectedColor={highlight.color}
+        style={[styles.chipDefault, styles.marginTopSmall, highlight.chip]}
         textStyle={onPress ? styles.pressableChipText : undefined}
       >
         {primaryLine}
