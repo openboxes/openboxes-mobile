@@ -99,7 +99,8 @@ export default function ReplenishmentPickQuantityScreen() {
               {
                 icon: 'package',
                 label: 'Quantity Picked',
-                value: `${currentTask.quantityPicked || 0} / ${currentTask.quantityRequired}`
+                value: `${currentTask.quantityPicked || 0} / ${currentTask.quantityRequired}`,
+                isActive: true
               },
               { icon: 'pin', label: 'Pick Location', value: currentTask.location?.name || HYPHEN }
             ]}

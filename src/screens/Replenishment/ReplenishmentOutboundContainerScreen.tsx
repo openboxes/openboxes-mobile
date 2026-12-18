@@ -147,7 +147,8 @@ export default function ReplenishmentOutboundContainerScreen() {
             {
               icon: 'pin',
               label: 'Outbound Container Id',
-              value: currentTask.outboundContainer?.locationNumber ?? 'New'
+              value: currentTask.outboundContainer?.locationNumber ?? 'New',
+              isActive: true
             }
           ]}
         />

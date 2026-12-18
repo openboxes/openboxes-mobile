@@ -190,7 +190,7 @@ export default StyleSheet.create({
     borderBottomWidth: 0
   },
   locationRowSelected: {
-    backgroundColor: '#E8F0FE'
+    backgroundColor: Theme.colors.selectedBackground
   },
   locationRowContent: {
     flex: 1,

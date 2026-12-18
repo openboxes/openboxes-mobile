@@ -5,7 +5,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { resetToRoutes } from '../../NavigationService';
 import Theme from '../../utils/Theme';
 import { PickSession } from '../MoveToStaging/MoveToStagingListScreen';
-import { containerLabelOf, countLabel } from '../MoveToStaging/moveToStagingLib';
+import { containerLabelOf, countLabel, locationNumbersOrNamesOf } from '../MoveToStaging/moveToStagingLib';
 import styles from '../MoveToStaging/moveToStagingStyles';
 import { ActionButton, ListRow, PanelCard, StatusPill } from '../MoveToStaging/ui';
 import { usePickingContext } from './PickingContext';
@@ -20,6 +20,12 @@ export default function PickCompleteScreen() {
   const orderNumbers = Array.from(
     new Set(pickedTasks.map((task) => task.requisitionNumber).filter(Boolean) as string[])
   );
+  const stagedOrders = orderNumbers
+    .map((orderNumber) => ({
+      orderNumber,
+      locations: pickedTasks.find((task) => task.requisitionNumber === orderNumber)?.orderStagedLocations ?? []
+    }))
+    .filter(({ locations }) => locations.length > 0);
 
   const goToStaging = () => {
     const container = singleContainerTask?.outboundContainer;
@@ -67,6 +73,16 @@ export default function PickCompleteScreen() {
           <Text style={styles.successTextStrong}>{containerLabels.join(', ') || 'no container'}</Text>.
         </Text>
       </View>
+
+      {stagedOrders.map(({ orderNumber, locations }) => (
+        <View key={orderNumber} style={[styles.noteBox, styles.noteBoxInfo]}>
+          <Text style={[styles.noteText, styles.noteTextInfo]}>
+            <Text style={styles.noteTextStrong}>{orderNumber}</Text> is already partially staged at{' '}
+            <Text style={styles.noteTextStrong}>{locationNumbersOrNamesOf(locations)}</Text>
+            {locations.length === 1 ? '. Stage these items there to keep the order together.' : '.'}
+          </Text>
+        </View>
+      ))}
 
       <View style={styles.noteBox}>
         <Text style={styles.noteText}>

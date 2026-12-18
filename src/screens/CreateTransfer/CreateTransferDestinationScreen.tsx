@@ -130,7 +130,12 @@ export default function CreateTransferDestinationScreen() {
       {
         icon: 'airplane-takeoff',
         label: 'From',
-        value: item.originBinLocation.locationNumber || item.originBinLocation.name,
+        value: item.originBinLocation.locationNumber || item.originBinLocation.name
+      },
+      {
+        icon: 'airplane-landing',
+        label: 'To',
+        value: null,
         isActive: true
       },
       {
